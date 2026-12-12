@@ -12,6 +12,10 @@ e il progetto aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   (`ApiVersion::V1` default, `ApiVersion::V2`). Le query restano neutre rispetto alla versione: la traduzione
   di path, versioni (`~`, `*`), chiavi, filtri sui periodi (`c[TIME_PERIOD]`) e `detail` avviene nei dialetti
   `V1Dialect`/`V2Dialect`.
+- `DataKey::matches()`, `TimePeriod::within()` e `ApiDialectInterface::refine()`: in v2 le dimensioni con più
+  codici e la fine del periodo vengono filtrate lato client, perché il servizio ISTAT v2 restituisce una risposta
+  vuota per chiavi multiple e ignora `c[TIME_PERIOD]=le:`.
+- `ResponseParseException::emptyBody()`: messaggio esplicito per le risposte 200 con corpo vuoto.
 - `MediaType` per i formati v2 (`StructureJsonV2`, `DataJsonV2`, `DataCsvV2`, `StructureXmlV3`, `DataXmlV3`).
 - `IstatClient`: dataflow, Data Structure Definition, codelist, dati (SDMX-JSON e SDMX-CSV), availableconstraint, query grezze.
 - `Territories` e `TerritoryLevel` per comuni, province, regioni e ripartizioni (CL_ITTER107).

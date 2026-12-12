@@ -85,7 +85,7 @@ final class SdmxHttpClientTest extends TestCase
         $query = new DataQuery(new ArtefactReference('IT1', 'DF'), null, '2020', '2024');
 
         self::assertSame(
-            'https://esploradati.istat.it/SDMXWS/rest/v2/data/dataflow/IT1/DF/~/*?c%5BTIME_PERIOD%5D=ge%3A2020%2Ble%3A2024',
+            'https://esploradati.istat.it/SDMXWS/rest/v2/data/dataflow/IT1/DF/~/*?c%5BTIME_PERIOD%5D=ge%3A2020',
             $this->client(dialect: new V2Dialect())->buildUri($query),
         );
     }

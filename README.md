@@ -59,11 +59,17 @@ $istat = new IstatClient($http, $factory, new ClientConfig(apiVersion: ApiVersio
 |---|---|---|
 | Path | `/rest/codelist/IT1/ID/latest`, `/rest/data/IT1,ID/KEY` | `/rest/v2/structure/codelist/IT1/ID/~`, `/rest/v2/data/dataflow/IT1/ID/~/KEY` |
 | Formato | SDMX-JSON 1.0 | SDMX-JSON 2.0 (nomi in tutte le lingue nella stessa risposta) |
-| Periodi | `startPeriod`/`endPeriod` | `c[TIME_PERIOD]=ge:…+le:…` |
-| Chiavi multi-valore | `A.IT+ITC1` | `A.IT,A.ITC1` (prodotto cartesiano generato automaticamente) |
+| Periodi | `startPeriod`/`endPeriod` lato server | inizio con `c[TIME_PERIOD]=ge:…`, fine applicata lato client |
+| Chiavi multi-valore | `A.IT+ITC1` lato server | dimensione richiesta con `*`, serie filtrate lato client |
 
 La traduzione è automatica: `DataQuery(startPeriod: '2020')`, `DataKey::fromString('A.IT+ITC1')`,
-`DataDetail::SeriesKeysOnly` ecc. funzionano con entrambe le versioni.
+`DataDetail::SeriesKeysOnly` ecc. funzionano con entrambe le versioni e restituiscono lo stesso risultato.
+
+> Limiti del servizio ISTAT v2 (verificati a dicembre 2026), compensati dalla libreria:
+> più chiavi separate da virgola o codici uniti da `+` producono una risposta vuota, `c[REF_AREA]=…`
+> e `c[TIME_PERIOD]=le:…` vengono ignorati. Per questo, in v2, le dimensioni con più codici vengono
+> scaricate per intero e filtrate in memoria: con molti codici conviene la v1, che filtra sul server.
+> `dataCsv()` restituisce il CSV così com'è, senza questo filtro.
 
 > Nota: sul servizio ISTAT l'endpoint `availability` v2 restituisce attualmente un messaggio vuoto
 > (verificato a dicembre 2026); per i valori disponibili conviene la v1.

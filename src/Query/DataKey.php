@@ -86,6 +86,21 @@ final readonly class DataKey implements Stringable
         return new self($dimensions);
     }
 
+    /**
+     * Vero se i codici di una serie (in ordine di dimensione) sono selezionati dalla chiave.
+     * Una chiave di lunghezza diversa non esclude nulla.
+     *
+     * @param list<string> $codes
+     */
+    public function matches(array $codes): bool
+    {
+        if (\count($codes) !== \count($this->dimensions)) {
+            return true;
+        }
+
+        return array_all($this->dimensions, static fn (array $selected, $position): bool => [] === $selected || \in_array($codes[$position], $selected, true));
+    }
+
     public function isAll(): bool
     {
         return [] === $this->dimensions;

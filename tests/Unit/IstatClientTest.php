@@ -235,6 +235,24 @@ final class IstatClientTest extends TestCase
         $this->assertLastUri('v2/data/dataflow/IT1/22_289_DF_DCIS_POPRES1_1/1.0/*?lastNObservations=1');
     }
 
+    public function testV2DataIsRefinedClientSide(): void
+    {
+        $client = new IstatClient($this->http, new Psr17Factory(), new ClientConfig(apiVersion: ApiVersion::V2));
+        $this->respondWith(Fixture::load('v2_data_popres1'));
+
+        $dataSet = $client->data(new DataQuery(
+            $client->reference('22_289_DF_DCIS_POPRES1_1'),
+            DataKey::fromString('A.IT.JAN.9.TOTAL.1+99'),
+            endPeriod: '2025',
+        ));
+
+        // Il server riceve la dimensione multi-valore in wildcard e nessun filtro "le:"...
+        $this->assertLastUri('v2/data/dataflow/IT1/22_289_DF_DCIS_POPRES1_1/~/A.IT.JAN.9.TOTAL.*');
+        // ...e la libreria restituisce solo le serie e i periodi richiesti.
+        self::assertSame(['A.IT.JAN.9.TOTAL.1', 'A.IT.JAN.9.TOTAL.99'], array_map(static fn (Series $series): string => $series->key(), $dataSet->series));
+        self::assertSame(['2025' => 58943464.0], $dataSet->series[1]->toArray());
+    }
+
     public function testCustomAgency(): void
     {
         $client = new IstatClient($this->http, new Psr17Factory(), new ClientConfig(agencyId: 'ESTAT'));

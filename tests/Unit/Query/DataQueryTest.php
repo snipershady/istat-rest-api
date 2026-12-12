@@ -65,6 +65,26 @@ final class DataQueryTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, ?string, ?string, bool}>
+     */
+    public static function withinProvider(): iterable
+    {
+        yield 'aperto' => ['2024', null, null, true];
+        yield 'dentro' => ['2024', '2023', '2025', true];
+        yield 'prima' => ['2022', '2023', null, false];
+        yield 'dopo' => ['2026', null, '2025', false];
+        yield "mese nell'anno finale" => ['2025-12', null, '2025', true];
+        yield "mese nell'anno iniziale" => ['2023-01', '2023', null, true];
+        yield 'mese oltre la fine' => ['2025-04', null, '2025-03', false];
+    }
+
+    #[DataProvider('withinProvider')]
+    public function testTimePeriodWithin(string $period, ?string $start, ?string $end, bool $expected): void
+    {
+        self::assertSame($expected, TimePeriod::within($period, $start, $end));
+    }
+
+    /**
      * @return iterable<array{string}>
      */
     public static function validPeriodProvider(): iterable

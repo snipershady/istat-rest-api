@@ -36,6 +36,17 @@ final class DataKeyTest extends TestCase
         self::assertTrue(DataKey::fromString('all')->isAll());
     }
 
+    public function testMatches(): void
+    {
+        $key = DataKey::fromString('A.IT+ITC1.');
+
+        self::assertTrue($key->matches(['A', 'ITC1', '9']));
+        self::assertFalse($key->matches(['A', 'ITC4', '9']));
+        self::assertFalse($key->matches(['M', 'IT', '9']));
+        self::assertTrue($key->matches(['A', 'ITC4']), 'lunghezza diversa: nessuna esclusione');
+        self::assertTrue(DataKey::all()->matches(['X']));
+    }
+
     public function testRejectsInvalidCodes(): void
     {
         $this->expectException(InvalidArgumentException::class);

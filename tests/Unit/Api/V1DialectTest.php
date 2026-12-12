@@ -10,6 +10,7 @@ use Istatrestapi\Api\RestRequest;
 use Istatrestapi\Api\V1Dialect;
 use Istatrestapi\Api\V2Dialect;
 use Istatrestapi\Http\MediaType;
+use Istatrestapi\Model\DataSet;
 use Istatrestapi\Parser\SeriesReader;
 use Istatrestapi\Parser\V1DataParser;
 use Istatrestapi\Parser\V2DataParser;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ApiVersion::class)]
 #[CoversClass(RestRequest::class)]
 #[UsesClass(V2Dialect::class)]
+#[UsesClass(DataSet::class)]
 #[UsesClass(V1DataParser::class)]
 #[UsesClass(V2DataParser::class)]
 #[UsesClass(SeriesReader::class)]
@@ -108,6 +110,14 @@ final class V1DialectTest extends TestCase
             ],
             $full->parameters,
         );
+    }
+
+    public function testRefineReturnsDataSetUnchanged(): void
+    {
+        $dataSet = new DataSet('x', []);
+        $query = new DataQuery(new ArtefactReference('IT1', 'DF'), DataKey::fromString('A.IT+ITC1'), endPeriod: '2024');
+
+        self::assertSame($dataSet, new V1Dialect()->refine($query, $dataSet));
     }
 
     public function testAvailability(): void

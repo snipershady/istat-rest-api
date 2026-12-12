@@ -30,6 +30,10 @@ final readonly class JsonNode
      */
     public static function decode(string $json): self
     {
+        if ('' === trim($json)) {
+            throw ResponseParseException::emptyBody();
+        }
+
         try {
             $value = json_decode($json, false, 512, \JSON_THROW_ON_ERROR | \JSON_BIGINT_AS_STRING);
         } catch (JsonException $jsonException) {

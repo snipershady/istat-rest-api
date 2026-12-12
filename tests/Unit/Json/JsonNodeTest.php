@@ -54,6 +54,14 @@ final class JsonNodeTest extends TestCase
         self::assertFalse($node->has('x'));
     }
 
+    public function testEmptyBodyHasDedicatedMessage(): void
+    {
+        $this->expectException(ResponseParseException::class);
+        $this->expectExceptionMessage('risposta vuota');
+
+        JsonNode::decode(" \n");
+    }
+
     public function testInvalidJson(): void
     {
         $this->expectException(ResponseParseException::class);

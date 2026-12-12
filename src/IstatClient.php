@@ -147,11 +147,14 @@ final readonly class IstatClient
      */
     public function data(DataQuery $query): DataSet
     {
-        return $this->dialect->dataParser()->parse($this->http->fetch($query));
+        return $this->dialect->refine($query, $this->dialect->dataParser()->parse($this->http->fetch($query)));
     }
 
     /**
      * Dati in formato SDMX-CSV, restituiti così come prodotti dal servizio.
+     *
+     * In v2 il CSV non viene rifinito lato client: con più codici per dimensione o con endPeriod
+     * può contenere più righe di quelle richieste (vedi V2Dialect).
      *
      * @throws TransportException|HttpErrorException|NotFoundException
      */

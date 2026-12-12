@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Istatrestapi\Api;
 
 use Istatrestapi\Http\MediaType;
+use Istatrestapi\Model\DataSet;
 use Istatrestapi\Parser\DataParserInterface;
 use Istatrestapi\Parser\V1DataParser;
 use Istatrestapi\Query\AvailabilityQuery;
@@ -90,6 +91,15 @@ final readonly class V1Dialect implements ApiDialectInterface
     public function dataParser(): DataParserInterface
     {
         return new V1DataParser();
+    }
+
+    /**
+     * Il servizio v1 esegue tutti i filtri: il risultato è già corretto.
+     */
+    #[Override]
+    public function refine(DataQuery $query, DataSet $dataSet): DataSet
+    {
+        return $dataSet;
     }
 
     /**

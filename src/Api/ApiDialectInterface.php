@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Istatrestapi\Api;
 
 use Istatrestapi\Http\MediaType;
+use Istatrestapi\Model\DataSet;
 use Istatrestapi\Parser\DataParserInterface;
 use Istatrestapi\Query\AvailabilityQuery;
 use Istatrestapi\Query\DataQuery;
@@ -27,4 +28,9 @@ interface ApiDialectInterface
     public function mediaType(ResponseKind $kind): MediaType;
 
     public function dataParser(): DataParserInterface;
+
+    /**
+     * Applica lato client i filtri della query che il server non è in grado di eseguire.
+     */
+    public function refine(DataQuery $query, DataSet $dataSet): DataSet;
 }
