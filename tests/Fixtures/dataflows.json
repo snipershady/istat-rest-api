@@ -1,0 +1,162 @@
+{
+    "data": {
+        "dataflows": [
+            {
+                "id": "101_1015",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "name": "Coltivazioni",
+                "names": {
+                    "it": "Coltivazioni"
+                },
+                "annotations": [
+                    {
+                        "id": "DDBDataflow",
+                        "title": "851859858F7F55E81C027BB3764D67E3",
+                        "type": "DDBDataflow"
+                    },
+                    {
+                        "id": "LAST_UPDATE",
+                        "title": "2026-12-01T10:30:08.753Z",
+                        "type": "LAST_UPDATE"
+                    },
+                    {
+                        "id": "METADATA_URL",
+                        "type": "METADATA_URL",
+                        "text": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCSP_COLTIVAZIONI&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API",
+                        "texts": {
+                            "it": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCSP_COLTIVAZIONI&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API"
+                        }
+                    }
+                ],
+                "structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=IT1:DCSP_COLTIVAZIONI(1.1)"
+            },
+            {
+                "id": "151_1177_DF_DCCV_DISOCCUPTMENS1_UNT20202",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "name": "Incidenza dei disoccupati sulla popolazione",
+                "names": {
+                    "it": "Incidenza dei disoccupati sulla popolazione"
+                },
+                "annotations": [
+                    {
+                        "id": "DDBDataflow",
+                        "title": "F05726EDC4A4D451C11464DDE5B0C1CC",
+                        "type": "DDBDataflow"
+                    },
+                    {
+                        "id": "NOT_DISPLAYED",
+                        "title": "SEX,NOTE_SEX",
+                        "type": "NOT_DISPLAYED"
+                    },
+                    {
+                        "id": "LAYOUT_ROW",
+                        "title": "AGE",
+                        "type": "LAYOUT_ROW"
+                    },
+                    {
+                        "id": "LAYOUT_COLUMN",
+                        "title": "DATA_TYPE,TIME_PERIOD",
+                        "type": "LAYOUT_COLUMN"
+                    },
+                    {
+                        "id": "LAYOUT_FILTER",
+                        "title": "FREQ,REF_AREA,ADJUSTMENT,SEX,EDITION",
+                        "type": "LAYOUT_FILTER"
+                    },
+                    {
+                        "id": "METADATA_URL",
+                        "type": "METADATA_URL",
+                        "text": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCCV_DISOCCUPTMENS1_UNT2020&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API",
+                        "texts": {
+                            "it": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCCV_DISOCCUPTMENS1_UNT2020&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API"
+                        }
+                    },
+                    {
+                        "id": "LAST_UPDATE",
+                        "title": "2023-12-06T10:16:22.702Z",
+                        "type": "LAST_UPDATE"
+                    }
+                ],
+                "structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=IT1:DCCV_DISOCCUPTMENS1_UNT2020(1.0)"
+            },
+            {
+                "id": "22_289_DF_DCIS_POPRES1_1",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "name": "Italia, regioni, province",
+                "names": {
+                    "it": "Italia, regioni, province"
+                },
+                "annotations": [
+                    {
+                        "id": "DDBDataflow",
+                        "title": "51869465DFA262742FBD910A10D29DDE",
+                        "type": "DDBDataflow"
+                    },
+                    {
+                        "id": "LAST_UPDATE",
+                        "title": "2026-03-31T08:03:43.724Z",
+                        "type": "LAST_UPDATE"
+                    },
+                    {
+                        "id": "LAYOUT_ROW",
+                        "title": "REF_AREA",
+                        "type": "LAYOUT_ROW"
+                    },
+                    {
+                        "id": "LAYOUT_COLUMN",
+                        "title": "SEX",
+                        "type": "LAYOUT_COLUMN"
+                    },
+                    {
+                        "id": "LAYOUT_FILTER",
+                        "title": "FREQ,DATA_TYPE,AGE,MARITAL_STATUS,TIME_PERIOD",
+                        "type": "LAYOUT_FILTER"
+                    },
+                    {
+                        "id": "NOT_DISPLAYED",
+                        "title": "NOTE_REF_AREA",
+                        "type": "NOT_DISPLAYED"
+                    },
+                    {
+                        "id": "CRITERIA_SELECTION",
+                        "title": "PartialAllOptimized",
+                        "type": "CRITERIA_SELECTION"
+                    },
+                    {
+                        "id": "METADATA_URL",
+                        "type": "METADATA_URL",
+                        "text": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCIS_POPRES1&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API",
+                        "texts": {
+                            "it": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCIS_POPRES1&lang=it&BaseUrlMDA=https://esploradati.istat.it/METADATA_API"
+                        }
+                    }
+                ],
+                "structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=IT1:DCIS_POPRES1(1.0)"
+            }
+        ]
+    },
+    "meta": {
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/1.0/sdmx-json-structure-schema.json",
+        "contentLanguages": [
+            "it",
+            "en"
+        ],
+        "id": "IDREF6519",
+        "prepared": "2026-12-12T15:43:19Z",
+        "test": false,
+        "sender": {
+            "id": "Unknown"
+        },
+        "receiver": [
+            {
+                "id": "Unknown"
+            }
+        ]
+    }
+}

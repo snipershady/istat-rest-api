@@ -1,0 +1,281 @@
+{
+    "data": {
+        "codelists": [
+            {
+                "id": "CL_ITTER107",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "name": "Territorio",
+                "names": {
+                    "it": "Territorio"
+                },
+                "isPartial": false,
+                "codes": [
+                    {
+                        "id": "00",
+                        "name": "Raggruppamento a 107 province",
+                        "names": {
+                            "it": "Raggruppamento a 107 province"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "1",
+                                "texts": {
+                                    "it": "1"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "IT",
+                        "name": "Italia",
+                        "names": {
+                            "it": "Italia"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "2",
+                                "texts": {
+                                    "it": "2"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ITC",
+                        "name": "Nord-ovest",
+                        "names": {
+                            "it": "Nord-ovest"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "8",
+                                "texts": {
+                                    "it": "8"
+                                }
+                            }
+                        ],
+                        "parent": "IT"
+                    },
+                    {
+                        "id": "ITC1",
+                        "name": "Piemonte",
+                        "names": {
+                            "it": "Piemonte"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "9",
+                                "texts": {
+                                    "it": "9"
+                                }
+                            }
+                        ],
+                        "parent": "ITC"
+                    },
+                    {
+                        "id": "ITC11",
+                        "name": "Torino",
+                        "names": {
+                            "it": "Torino"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "10",
+                                "texts": {
+                                    "it": "10"
+                                }
+                            }
+                        ],
+                        "parent": "ITC1"
+                    },
+                    {
+                        "id": "ITC4",
+                        "name": "Lombardia",
+                        "names": {
+                            "it": "Lombardia"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "1849",
+                                "texts": {
+                                    "it": "1849"
+                                }
+                            }
+                        ],
+                        "parent": "ITC"
+                    },
+                    {
+                        "id": "ITD",
+                        "name": "Nord-est",
+                        "names": {
+                            "it": "Nord-est"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "3802",
+                                "texts": {
+                                    "it": "3802"
+                                }
+                            }
+                        ],
+                        "parent": "IT"
+                    },
+                    {
+                        "id": "ITDA",
+                        "name": "Trentino Alto Adige / Südtirol",
+                        "names": {
+                            "it": "Trentino Alto Adige / Südtirol"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "3803",
+                                "texts": {
+                                    "it": "3803"
+                                }
+                            }
+                        ],
+                        "parent": "ITD"
+                    },
+                    {
+                        "id": "ITD10",
+                        "name": "Bolzano / Bozen",
+                        "names": {
+                            "it": "Bolzano / Bozen"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "3808",
+                                "texts": {
+                                    "it": "3808"
+                                }
+                            }
+                        ],
+                        "parent": "ITD1"
+                    },
+                    {
+                        "id": "001001",
+                        "name": "Agliè",
+                        "names": {
+                            "it": "Agliè"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "11",
+                                "texts": {
+                                    "it": "11"
+                                }
+                            }
+                        ],
+                        "parent": "ITC11"
+                    },
+                    {
+                        "id": "015146",
+                        "name": "Milano",
+                        "names": {
+                            "it": "Milano"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "2485",
+                                "texts": {
+                                    "it": "2485"
+                                }
+                            }
+                        ],
+                        "parent": "ITC45"
+                    },
+                    {
+                        "id": "001272",
+                        "name": "Torino",
+                        "names": {
+                            "it": "Torino"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "283",
+                                "texts": {
+                                    "it": "283"
+                                }
+                            }
+                        ],
+                        "parent": "ITC11"
+                    },
+                    {
+                        "id": "022205",
+                        "name": "Trento",
+                        "names": {
+                            "it": "Trento"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "4153",
+                                "texts": {
+                                    "it": "4153"
+                                }
+                            }
+                        ],
+                        "parent": "ITD20"
+                    }
+                ]
+            }
+        ]
+    },
+    "meta": {
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/1.0/sdmx-json-structure-schema.json",
+        "contentLanguages": [
+            "it"
+        ],
+        "id": "IDREF6559",
+        "prepared": "2026-12-12T15:53:53Z",
+        "test": false,
+        "sender": {
+            "id": "Unknown"
+        },
+        "receiver": [
+            {
+                "id": "Unknown"
+            }
+        ]
+    }
+}

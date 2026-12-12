@@ -1,0 +1,298 @@
+{
+    "data": {
+        "dataStructures": [
+            {
+                "id": "DCIS_POPRES1",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "validFrom": "2018-06-08T00:00:00",
+                "name": "Popolazione residente  al 1° gennaio",
+                "names": {
+                    "it": "Popolazione residente  al 1° gennaio"
+                },
+                "annotations": [
+                    {
+                        "id": "BL_DCIS_POPRES1_51869465DF",
+                        "title": "51869465DFA262742FBD910A10D29DDE",
+                        "type": "AssociatedCube"
+                    }
+                ],
+                "dataStructureComponents": {
+                    "attributeList": {
+                        "id": "AttributeDescriptor",
+                        "attributes": [
+                            {
+                                "id": "OBS_STATUS",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).OBS_STATUS",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_FLAG(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "primaryMeasure": "OBS_VALUE"
+                                }
+                            },
+                            {
+                                "id": "NOTE_DS",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).NOTE_DS",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_DS_NOTE(1.0)"
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {}
+                            },
+                            {
+                                "id": "NOTE_REF_AREA",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).NOTE_REF_AREA",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_POPOLA_NOTE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "REF_AREA"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "NOTE_DATA_TYPE",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).NOTE_DATA_TYPE",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_POPOLA_NOTE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "DATA_TYPE"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "NOTE_SEX",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).NOTE_SEX",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_POPOLA_NOTE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "SEX"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "NOTE_AGE",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).NOTE_AGE",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_POPOLA_NOTE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "AGE"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "NOTE_MARITAL_STATUS",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).NOTE_MARITAL_STATUS",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_POPOLA_NOTE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "MARITAL_STATUS"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "BASE_PER",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).BASE_PER",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_BASE_YEAR(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "DATA_TYPE"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "UNIT_MEAS",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).UNIT_MEAS",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_UNIT_MEASURE(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "DATA_TYPE"
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "UNIT_MULT",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).UNIT_MULT",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_UNIT_MULT(1.0)",
+                                    "textFormat": {
+                                        "textType": "String",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                },
+                                "assignmentStatus": "Conditional",
+                                "attributeRelationship": {
+                                    "dimensions": [
+                                        "DATA_TYPE"
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    "dimensionList": {
+                        "id": "DimensionDescriptor",
+                        "dimensions": [
+                            {
+                                "id": "FREQ",
+                                "position": 0,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).FREQ",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_FREQ(1.0)"
+                                }
+                            },
+                            {
+                                "id": "REF_AREA",
+                                "position": 1,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).REF_AREA",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_ITTER107(1.0)"
+                                }
+                            },
+                            {
+                                "id": "DATA_TYPE",
+                                "position": 2,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).DATA_TYPE",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_TIPO_DATO15(1.0)"
+                                }
+                            },
+                            {
+                                "id": "SEX",
+                                "position": 3,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).SEX",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_SEXISTAT1(1.0)"
+                                }
+                            },
+                            {
+                                "id": "AGE",
+                                "position": 4,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).AGE",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_ETA1(1.0)"
+                                }
+                            },
+                            {
+                                "id": "MARITAL_STATUS",
+                                "position": 5,
+                                "type": "Dimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:POPOLA_DOMAIN(1.0).MARITAL_STATUS",
+                                "localRepresentation": {
+                                    "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_STATCIV2(1.0)"
+                                }
+                            }
+                        ],
+                        "timeDimensions": [
+                            {
+                                "id": "TIME_PERIOD",
+                                "position": 6,
+                                "type": "TimeDimension",
+                                "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).TIME_PERIOD",
+                                "localRepresentation": {
+                                    "textFormat": {
+                                        "textType": "ObservationalTimePeriod",
+                                        "isSequence": false,
+                                        "isMultiLingual": false
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "measureList": {
+                        "id": "MeasureDescriptor",
+                        "primaryMeasure": {
+                            "id": "OBS_VALUE",
+                            "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IT1:CROSS_DOMAIN(1.0).OBS_VALUE"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "meta": {
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/1.0/sdmx-json-structure-schema.json",
+        "contentLanguages": [
+            "it"
+        ],
+        "id": "IDREF6520",
+        "prepared": "2026-12-12T15:43:32Z",
+        "test": false,
+        "sender": {
+            "id": "Unknown"
+        },
+        "receiver": [
+            {
+                "id": "Unknown"
+            }
+        ]
+    }
+}

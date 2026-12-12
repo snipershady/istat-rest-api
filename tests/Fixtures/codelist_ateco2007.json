@@ -1,0 +1,184 @@
+{
+    "data": {
+        "codelists": [
+            {
+                "id": "CL_ATECO_2007",
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isFinal": true,
+                "name": "NACE 2007",
+                "names": {
+                    "en": "NACE 2007"
+                },
+                "isPartial": false,
+                "codes": [
+                    {
+                        "id": "NAP",
+                        "name": "not applicable",
+                        "names": {
+                            "en": "not applicable"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "1",
+                                "texts": {
+                                    "en": "1"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "0010",
+                        "name": "TOTAL",
+                        "names": {
+                            "en": "TOTAL"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "2",
+                                "texts": {
+                                    "en": "2"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "A",
+                        "name": "agriculture, forestry and fishing",
+                        "names": {
+                            "en": "agriculture, forestry and fishing"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "13",
+                                "texts": {
+                                    "en": "13"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "01",
+                        "name": "crop and animal production, hunting and related service activities",
+                        "names": {
+                            "en": "crop and animal production, hunting and related service activities"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "14",
+                                "texts": {
+                                    "en": "14"
+                                }
+                            }
+                        ],
+                        "parent": "A"
+                    },
+                    {
+                        "id": "011",
+                        "name": "growing of non-perennial crops",
+                        "names": {
+                            "en": "growing of non-perennial crops"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "15",
+                                "texts": {
+                                    "en": "15"
+                                }
+                            }
+                        ],
+                        "parent": "01"
+                    },
+                    {
+                        "id": "0111",
+                        "name": "growing of cereals (except rice), leguminous crops and oil seeds",
+                        "names": {
+                            "en": "growing of cereals (except rice), leguminous crops and oil seeds"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "16",
+                                "texts": {
+                                    "en": "16"
+                                }
+                            }
+                        ],
+                        "parent": "011"
+                    },
+                    {
+                        "id": "C",
+                        "name": "manufacturing",
+                        "names": {
+                            "en": "manufacturing"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "180",
+                                "texts": {
+                                    "en": "180"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "10",
+                        "name": "manufacture of food products",
+                        "names": {
+                            "en": "manufacture of food products"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "183",
+                                "texts": {
+                                    "en": "183"
+                                }
+                            }
+                        ],
+                        "parent": "C"
+                    }
+                ]
+            }
+        ]
+    },
+    "meta": {
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/1.0/sdmx-json-structure-schema.json",
+        "contentLanguages": [
+            "en"
+        ],
+        "id": "IDREF6512",
+        "prepared": "2026-12-12T15:39:37Z",
+        "test": false,
+        "sender": {
+            "id": "Unknown"
+        },
+        "receiver": [
+            {
+                "id": "Unknown"
+            }
+        ]
+    }
+}
