@@ -5,9 +5,11 @@ un controller che restituisce tutti i codici ATECO, un'entity per salvarli sul d
 di import e un comando console.
 
 Il codice qui sotto è stato eseguito in un progetto Symfony 8.2.1 con Doctrine ORM 3.8, DBAL 4.6 e
-DoctrineBundle 3.4 su PHP 8.5, importando i dati reali da ISTAT: `doctrine:schema:validate` è verde
-e l'import ha caricato **1.916 codici** (21 sezioni, 88 divisioni, 272 gruppi, 615 classi, 920 categorie)
-in circa 6 secondi.
+DoctrineBundle 3.4 su PHP 8.5, importando i dati reali da ISTAT:
+- `doctrine:schema:validate` è verde;
+- PHPStan (livello 8 con `phpstan/phpstan-doctrine`) non segnala errori;
+- l'import ha caricato **1.916 codici** (21 sezioni, 88 divisioni, 272 gruppi, 615 classi, 920 categorie)
+  in circa 6 secondi.
 
 > **ATECO 2007 o 2025?** Il servizio SDMX ISTAT pubblica solo la classificazione **ATECO 2007**
 > (`CL_ATECO_2007`). Verificato a dicembre 2026 sull'elenco completo delle 584 codelist ISTAT:
@@ -32,6 +34,7 @@ in circa 6 secondi.
 
 ```bash
 composer require snipershady/istat-rest-api symfony/orm-pack symfony/http-client nyholm/psr7 symfony/clock
+composer require --dev phpstan/phpstan phpstan/phpstan-doctrine   # facoltativo, per l'analisi statica
 ```
 
 | Pacchetto | Perché |
@@ -40,6 +43,7 @@ composer require snipershady/istat-rest-api symfony/orm-pack symfony/http-client
 | `symfony/orm-pack` | Doctrine ORM, DBAL, DoctrineBundle, migrazioni |
 | `symfony/http-client` + `nyholm/psr7` | client HTTP PSR-18 / factory PSR-17 per la libreria |
 | `symfony/clock` | `Psr\Clock\ClockInterface` iniettabile (data di aggiornamento) |
+| `phpstan/phpstan-doctrine` | fa capire a PHPStan che Doctrine assegna `$id` |
 
 ## 2. Configurazione del client ISTAT
 
@@ -100,31 +104,27 @@ use Istatrestapi\Classification\AtecoLevel;
  */
 #[ORM\Entity(repositoryClass: AtecoCodeRepository::class)]
 #[ORM\Table(name: 'ateco_code')]
+#[ORM\UniqueConstraint(name: 'uniq_ateco_code', columns: ['code'])]
 #[ORM\Index(name: 'idx_ateco_level', columns: ['level'])]
-#[ORM\Index(name: 'idx_ateco_section', columns: ['section'])]
 class AtecoCode
 {
-    /** Codice ISTAT senza punti: "A", "01", "011", "0111", "01110". */
     #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    /** Codice ISTAT senza punti: "A", "01", "011", "0111", "01110". */
     #[ORM\Column(length: 6)]
     private string $code;
 
-    /** Notazione ufficiale con i punti: "01.11.0". */
-    #[ORM\Column(length: 8)]
-    private string $formattedCode;
-
     #[ORM\Column(length: 16, enumType: AtecoLevel::class)]
     private AtecoLevel $level;
-
-    /** Lettera della sezione di appartenenza (A-U). */
-    #[ORM\Column(length: 1)]
-    private string $section;
 
     #[ORM\Column(length: 255)]
     private string $description;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
-    #[ORM\JoinColumn(name: 'parent_code', referencedColumnName: 'code', nullable: true)]
+    #[ORM\JoinColumn(name: 'parent_id', nullable: true)]
     private ?self $parent = null;
 
     /** @var Collection<int, self> */
@@ -132,38 +132,47 @@ class AtecoCode
     #[ORM\OrderBy(['sortOrder' => 'ASC'])]
     private Collection $children;
 
+    /**
+     * Sezione di appartenenza (A-U). Ricavabile risalendo "parent": è mantenuta come relazione
+     * per filtrare per sezione con una sola join invece di risalire fino a quattro livelli.
+     */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'section_id', nullable: true)]
+    private ?self $section = null;
+
     /** Ordine di presentazione ISTAT (annotazione ORDER). */
     #[ORM\Column]
-    private int $sortOrder;
+    private int $sortOrder = 0;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $updatedAt;
 
-    public function __construct(string $code)
+    public function __construct(string $code, AtecoLevel $level, string $description, DateTimeImmutable $updatedAt)
     {
         $this->code = $code;
+        $this->level = $level;
+        $this->description = $description;
+        $this->updatedAt = $updatedAt;
         $this->children = new ArrayCollection();
     }
 
-    public function update(
-        string $formattedCode,
-        AtecoLevel $level,
-        string $section,
-        string $description,
-        int $sortOrder,
-        DateTimeImmutable $updatedAt,
-    ): void {
-        $this->formattedCode = $formattedCode;
+    public function update(AtecoLevel $level, string $description, int $sortOrder, DateTimeImmutable $updatedAt): void
+    {
         $this->level = $level;
-        $this->section = $section;
         $this->description = $description;
         $this->sortOrder = $sortOrder;
         $this->updatedAt = $updatedAt;
     }
 
-    public function setParent(?self $parent): void
+    public function setHierarchy(?self $parent, ?self $section): void
     {
         $this->parent = $parent;
+        $this->section = $section;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
     }
 
     public function getCode(): string
@@ -171,19 +180,17 @@ class AtecoCode
         return $this->code;
     }
 
+    /**
+     * Notazione ufficiale con i punti ("01.11.0"): ricavata dal codice, non memorizzata.
+     */
     public function getFormattedCode(): string
     {
-        return $this->formattedCode;
+        return AtecoLevel::format($this->code);
     }
 
     public function getLevel(): AtecoLevel
     {
         return $this->level;
-    }
-
-    public function getSection(): string
-    {
-        return $this->section;
     }
 
     public function getDescription(): string
@@ -204,6 +211,11 @@ class AtecoCode
         return $this->children;
     }
 
+    public function getSection(): ?self
+    {
+        return $this->section;
+    }
+
     public function getSortOrder(): int
     {
         return $this->sortOrder;
@@ -215,15 +227,16 @@ class AtecoCode
     }
 
     /**
-     * @return array{code: string, formattedCode: string, level: string, section: string, description: string, parent: ?string}
+     * @return array{id: ?int, code: string, formattedCode: string, level: string, section: ?string, description: string, parent: ?string}
      */
     public function toArray(): array
     {
         return [
+            'id' => $this->id,
             'code' => $this->code,
-            'formattedCode' => $this->formattedCode,
+            'formattedCode' => $this->getFormattedCode(),
             'level' => $this->level->value,
-            'section' => $this->section,
+            'section' => $this->section?->getCode(),
             'description' => $this->description,
             'parent' => $this->parent?->getCode(),
         ];
@@ -235,34 +248,42 @@ class AtecoCode
 
 | Campo | Colonna | Tipo | Esempio | Note |
 |---|---|---|---|---|
-| `code` | `code` | `VARCHAR(6)` PK | `0111` | codice ISTAT senza punti |
-| `formattedCode` | `formatted_code` | `VARCHAR(8)` | `01.11` | notazione ufficiale |
+| `id` | `id` | `INTEGER` PK autoincrement | `16` | chiave surrogata |
+| `code` | `code` | `VARCHAR(6)` **UNIQUE** | `0111` | codice ISTAT senza punti (chiave naturale) |
 | `level` | `level` | `VARCHAR(16)` | `class` | enum `AtecoLevel` della libreria: `section`, `division`, `group`, `class`, `category` |
-| `section` | `section` | `VARCHAR(1)` | `A` | sezione di appartenenza, utile per filtrare |
 | `description` | `description` | `VARCHAR(255)` | `coltivazione di cereali (...)` | descrizione italiana (max 203 caratteri nei dati reali) |
-| `parent` | `parent_code` | FK → `ateco_code.code` | `011` | `NULL` per le sezioni |
+| `parent` | `parent_id` | FK → `ateco_code.id` | | `NULL` per le sezioni |
+| `section` | `section_id` | FK → `ateco_code.id` | | sezione di appartenenza (per una sezione: sé stessa) |
 | `children` | — | `OneToMany` | | ordinati per `sortOrder` |
 | `sortOrder` | `sort_order` | `INTEGER` | `16` | ordine di presentazione ISTAT (annotazione `ORDER`) |
 | `updatedAt` | `updated_at` | `DATETIME` | | ultimo import |
+| `getFormattedCode()` | — | calcolato | `01.11` | notazione con i punti, ricavata dal codice e **non memorizzata** |
 
-Scelte di progetto:
+### Chiavi e normalizzazione
 
-- **Chiave naturale** (`code`): i codici ATECO sono stabili e sono il riferimento usato da tutte le altre
-  tabelle (es. `impresa.ateco_code`).
-- **Gerarchia autoreferenziale** (`parent`/`children`): permette di risalire da una categoria alla sezione.
+- **Chiave primaria surrogata** `id` (autoincrement), come genera `make:entity`. Il codice ATECO è la
+  chiave naturale con vincolo **UNIQUE** (`uniq_ateco_code`), e le relazioni (`parent_id`, `section_id`,
+  le FK delle tue tabelle) puntano a `id`.
+- **1FN**: ogni colonna contiene un solo valore atomico e non ci sono gruppi ripetuti.
+- **Nessun dato derivato dal codice**: la notazione con i punti (`01.11`) non è una colonna ma un metodo
+  (`getFormattedCode()`), così non può andare fuori sincrono con `code`.
+- **`section` è l'unica ridondanza voluta**: è ricavabile risalendo `parent`, ma è mantenuta come relazione
+  per filtrare per sezione con una sola join invece di risalire fino a quattro livelli. È coerente perché la
+  scrive solo l'import, dalla stessa gerarchia ISTAT.
+- **Descrizione in italiano** perché il client usa `language: 'it'` (default) con l'API v1. Per avere anche
+  l'inglese nella stessa risposta si può usare l'API v2 (`ClientConfig(apiVersion: ApiVersion::V2)` e
+  `$code->nameIn('en')`); in v2 però l'ordine dei codici non segue l'annotazione `ORDER`, quindi l'esempio
+  usa la v1. Per più lingue, in 1FN, serve una tabella `ateco_code_translation (ateco_code_id, locale, description)`.
 - Le classi Doctrine **non sono `final`**, perché Doctrine genera proxy per il lazy loading.
-- La **descrizione è in italiano** perché il client usa `language: 'it'` (default) con l'API v1.
-  Per avere anche l'inglese nella stessa risposta si può usare l'API v2
-  (`ClientConfig(apiVersion: ApiVersion::V2)` e `$code->nameIn('en')`). In v2 però l'ordine dei codici
-  non segue l'annotazione `ORDER`, quindi questo esempio usa la v1.
 
 SQL generato (SQLite):
 
 ```sql
-CREATE TABLE ateco_code (code VARCHAR(6) NOT NULL, formatted_code VARCHAR(8) NOT NULL, level VARCHAR(16) NOT NULL, section VARCHAR(1) NOT NULL, description VARCHAR(255) NOT NULL, sort_order INTEGER NOT NULL, updated_at DATETIME NOT NULL, parent_code VARCHAR(6) DEFAULT NULL, PRIMARY KEY (code), CONSTRAINT FK_470567574AF6062C FOREIGN KEY (parent_code) REFERENCES ateco_code (code) NOT DEFERRABLE INITIALLY IMMEDIATE);
+CREATE TABLE ateco_code (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, code VARCHAR(6) NOT NULL, level VARCHAR(16) NOT NULL, description VARCHAR(255) NOT NULL, sort_order INTEGER NOT NULL, updated_at DATETIME NOT NULL, parent_id INTEGER DEFAULT NULL, section_id INTEGER DEFAULT NULL, CONSTRAINT FK_47056757727ACA70 FOREIGN KEY (parent_id) REFERENCES ateco_code (id) NOT DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT FK_47056757D823E37A FOREIGN KEY (section_id) REFERENCES ateco_code (id) NOT DEFERRABLE INITIALLY IMMEDIATE);
 CREATE INDEX idx_ateco_level ON ateco_code (level);
-CREATE INDEX idx_ateco_section ON ateco_code (section);
-CREATE INDEX IDX_470567574AF6062C ON ateco_code (parent_code);
+CREATE UNIQUE INDEX uniq_ateco_code ON ateco_code (code);
+CREATE INDEX IDX_47056757727ACA70 ON ateco_code (parent_id);
+CREATE INDEX IDX_47056757D823E37A ON ateco_code (section_id);
 ```
 
 ## 4. Repository
@@ -296,13 +317,17 @@ class AtecoCodeRepository extends ServiceEntityRepository
      */
     public function search(?AtecoLevel $level = null, ?string $section = null, ?string $text = null): array
     {
-        $qb = $this->createQueryBuilder('a')->orderBy('a.sortOrder', 'ASC');
+        $qb = $this->createQueryBuilder('a')
+            ->addSelect('s', 'p')
+            ->leftJoin('a.section', 's')
+            ->leftJoin('a.parent', 'p')
+            ->orderBy('a.sortOrder', 'ASC');
         if (null !== $level) {
             $qb->andWhere('a.level = :level')->setParameter('level', $level);
         }
 
         if (null !== $section) {
-            $qb->andWhere('a.section = :section')->setParameter('section', strtoupper($section));
+            $qb->andWhere('s.code = :section')->setParameter('section', strtoupper($section));
         }
 
         if (null !== $text && '' !== trim($text)) {
@@ -318,15 +343,15 @@ class AtecoCodeRepository extends ServiceEntityRepository
     /**
      * Accetta il codice con o senza punti ("01.11" o "0111").
      */
-    public function findByCode(string $code): ?AtecoCode
+    public function findOneByCode(string $code): ?AtecoCode
     {
-        return $this->find(str_replace('.', '', trim($code)));
+        return $this->findOneBy(['code' => str_replace('.', '', trim($code))]);
     }
 
     /**
-     * @return array<string, AtecoCode> per codice
+     * @return array<string, AtecoCode> per codice ATECO
      */
-    public function findAllIndexed(): array
+    public function findAllIndexedByCode(): array
     {
         /** @var array<string, AtecoCode> */
         return $this->createQueryBuilder('a', 'a.code')->getQuery()->getResult();
@@ -337,8 +362,8 @@ class AtecoCodeRepository extends ServiceEntityRepository
 ## 5. Servizio di import
 
 `src/Istat/AtecoImporter.php` scarica la codelist con **una sola richiesta** a ISTAT e la sincronizza
-(inserisce i nuovi codici, aggiorna gli esistenti). L'import gira in due passaggi: prima crea tutte le
-entity, poi collega i genitori.
+(inserisce i nuovi codici, aggiorna gli esistenti, cercandoli per codice). L'import gira in due passaggi:
+prima crea tutte le entity, poi collega genitore e sezione.
 
 ```php
 <?php
@@ -377,7 +402,7 @@ final readonly class AtecoImporter
     {
         $ateco = $this->istat->ateco();
         $now = $this->clock->now();
-        $existing = $this->repository->findAllIndexed();
+        $existing = $this->repository->findAllIndexedByCode();
         $created = 0;
         $updated = 0;
 
@@ -390,31 +415,31 @@ final readonly class AtecoImporter
                 continue;
             }
 
+            $sortOrder = (int) ($code->annotation('ORDER')->text ?? 0);
             $entity = $existing[$code->id] ?? null;
             if (null === $entity) {
-                $entity = new AtecoCode($code->id);
+                $entity = new AtecoCode($code->id, $level, $code->name, $now);
                 $this->em->persist($entity);
                 ++$created;
             } else {
                 ++$updated;
             }
 
-            $entity->update(
-                AtecoLevel::format($code->id),
-                $level,
-                $ateco->sectionOf($code->id)->id ?? $code->id,
-                $code->name,
-                (int) ($code->annotation('ORDER')->text ?? 0),
-                $now,
-            );
+            $entity->update($level, $code->name, $sortOrder, $now);
             $entities[$code->id] = $entity;
         }
 
-        // 2° passaggio: collega i genitori, ora che tutte le entità esistono.
+        // 2° passaggio: collega genitore e sezione, ora che tutte le entità esistono.
         foreach ($ateco->codelist->codes as $code) {
-            if (isset($entities[$code->id])) {
-                $entities[$code->id]->setParent(null === $code->parentId ? null : ($entities[$code->parentId] ?? null));
+            if (!isset($entities[$code->id])) {
+                continue;
             }
+
+            $section = $ateco->sectionOf($code->id);
+            $entities[$code->id]->setHierarchy(
+                null === $code->parentId ? null : ($entities[$code->parentId] ?? null),
+                null === $section ? null : ($entities[$section->id] ?? null),
+            );
         }
 
         $this->em->flush();
@@ -509,7 +534,7 @@ final class AtecoController extends AbstractController
     #[Route('/{code}', name: 'show', requirements: ['code' => '[A-Ua-u]|[0-9.]{2,8}'], methods: ['GET'])]
     public function show(string $code, AtecoCodeRepository $repository): JsonResponse
     {
-        $entity = $repository->findByCode($code) ?? throw new NotFoundHttpException(\sprintf('Codice ATECO "%s" inesistente', $code));
+        $entity = $repository->findOneByCode($code) ?? throw new NotFoundHttpException(\sprintf('Codice ATECO "%s" inesistente', $code));
 
         $path = [];
         for ($parent = $entity->getParent(); null !== $parent; $parent = $parent->getParent()) {
@@ -545,6 +570,8 @@ final class AtecoController extends AbstractController
 | `GET` | `/api/ateco/{code}` | database | dettaglio con percorso fino alla sezione e figli; accetta `01.11` o `0111` |
 | `POST` | `/api/ateco/import` | ISTAT → database | sincronizzazione; **da proteggere** (es. `#[IsGranted('ROLE_ADMIN')]` con `symfony/security-bundle`) |
 
+Le rotte usano il **codice ATECO**, non l'`id`: è l'identificativo che conoscono gli utenti e gli altri
+sistemi, mentre `id` resta un dettaglio interno del database (è comunque incluso nelle risposte).
 Se ISTAT non risponde, le rotte che lo interrogano restituiscono `502 Bad Gateway` con il messaggio
 dell'eccezione `IstatApiException`.
 
@@ -603,7 +630,7 @@ Output reale:
  [OK] Codici ATECO: 1916 creati, 0 aggiornati.
 ```
 
-Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}`.
+Una seconda esecuzione aggiorna gli stessi record: `Codici ATECO: 0 creati, 1916 aggiornati.`
 
 ## 9. Esempi di risposta
 
@@ -611,6 +638,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
 
 ```json
 {
+    "id": 4,
     "code": "0111",
     "formattedCode": "01.11",
     "level": "class",
@@ -619,6 +647,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
     "parent": "011",
     "path": [
         {
+            "id": 1,
             "code": "A",
             "formattedCode": "A",
             "level": "section",
@@ -627,6 +656,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
             "parent": null
         },
         {
+            "id": 2,
             "code": "01",
             "formattedCode": "01",
             "level": "division",
@@ -635,6 +665,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
             "parent": "A"
         },
         {
+            "id": 3,
             "code": "011",
             "formattedCode": "01.1",
             "level": "group",
@@ -645,6 +676,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
     ],
     "children": [
         {
+            "id": 5,
             "code": "01111",
             "formattedCode": "01.11.1",
             "level": "category",
@@ -653,6 +685,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
             "parent": "0111"
         },
         {
+            "id": 8,
             "code": "01112",
             "formattedCode": "01.11.2",
             "level": "category",
@@ -661,6 +694,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
             "parent": "0111"
         },
         {
+            "id": 12,
             "code": "01113",
             "formattedCode": "01.11.3",
             "level": "category",
@@ -669,6 +703,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
             "parent": "0111"
         },
         {
+            "id": 16,
             "code": "01114",
             "formattedCode": "01.11.4",
             "level": "category",
@@ -685,6 +720,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
 ```json
 [
     {
+        "id": 2,
         "code": "01",
         "formattedCode": "01",
         "level": "division",
@@ -693,6 +729,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
         "parent": "A"
     },
     {
+        "id": 9,
         "code": "02",
         "formattedCode": "02",
         "level": "division",
@@ -701,6 +738,7 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
         "parent": "A"
     },
     {
+        "id": 13,
         "code": "03",
         "formattedCode": "03",
         "level": "division",
@@ -715,14 +753,14 @@ Una seconda esecuzione aggiorna gli stessi record: `{"created":0,"updated":1916}
 
 - **Mai interrogare ISTAT a ogni richiesta web**: usa il database (`/api/ateco`) o la cache (`/api/ateco/istat`).
 - **Rate limit**: l'import fa 1 richiesta; non lanciarlo in loop né da più processi contemporaneamente.
-- **Uso da altre entity**: collega le tue tabelle con una relazione verso `AtecoCode`, ad esempio:
+- **Uso da altre entity**: collega le tue tabelle all'`id` di `AtecoCode` (comportamento predefinito di Doctrine):
 
   ```php
   #[ORM\ManyToOne(targetEntity: AtecoCode::class)]
-  #[ORM\JoinColumn(name: 'ateco_code', referencedColumnName: 'code', nullable: true)]
+  #[ORM\JoinColumn(nullable: true)]
   private ?AtecoCode $ateco = null;
   ```
 
-- **Validazione di un codice inserito dall'utente**: `$repository->findByCode('47.11')` restituisce `null`
-  se il codice non esiste. Con `getLevel()` puoi imporre il livello richiesto, per esempio solo categorie.
+- **Validazione di un codice inserito dall'utente**: `$repository->findOneByCode('47.11')` restituisce
+  `null` se il codice non esiste. Con `getLevel()` puoi imporre il livello richiesto, per esempio solo categorie.
 - Per i dettagli della libreria vedi `README.md` e `AGENTS_ISTAT_REST_API.md`.
