@@ -8,6 +8,9 @@ e il progetto aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- `StructureType::Categorisation` per interrogare i collegamenti tra dataflow e categorie tematiche.
+- `docs/INVENTARIO_DATI_ISTAT.md`: inventario di tutti i dataflow (per tema) e di tutte le codelist ISTAT,
+  generato da `tools/generate-inventory.php` (`composer inventory`). Non incluso nel pacchetto Composer.
 - File `LICENSE` con il testo ufficiale della GNU GPL v2 (licenza dichiarata: `GPL-2.0-or-later`),
   incluso nel pacchetto distribuito.
 

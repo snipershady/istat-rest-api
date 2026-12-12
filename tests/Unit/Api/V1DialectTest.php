@@ -75,6 +75,10 @@ final class V1DialectTest extends TestCase
         ));
 
         self::assertSame('codelist/IT1/CL_ATECO_2007/latest', $plain->path);
+        self::assertSame(
+            'categorisation/IT1/all/latest',
+            $dialect->structure(new StructureQuery(StructureType::Categorisation, new ArtefactReference('IT1', 'all')))->path,
+        );
         self::assertSame([], $plain->parameters);
         self::assertSame('dataflow/IT1/22_289/1.0', $full->path);
         self::assertSame(['detail' => 'referencestubs', 'references' => 'children'], $full->parameters);

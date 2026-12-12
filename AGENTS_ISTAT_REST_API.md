@@ -33,7 +33,9 @@ Rispettale sempre: violarle porta a blocchi dell'IP o a timeout.
 4. **Nessuna chiamata di rete nei test** dell'applicazione: inietta un client PSR-18 finto (vedi §8).
 5. **Non inventare id.** Dataflow, codelist e codici di dimensione vanno verificati (con `dataflow()`,
    `dataStructureOf()`, `availableValues()` o la codelist) prima di essere scritti nel codice.
-   Quelli verificati sono in §6.
+   Quelli verificati sono in §6. L'elenco completo di dataflow e codelist, per tema, è in
+   `docs/INVENTARIO_DATI_ISTAT.md` nel repository GitHub della libreria (non è incluso nel pacchetto
+   Composer): usalo per trovare l'id giusto, poi verificalo con la libreria.
 
 ---
 

@@ -81,11 +81,13 @@
             "@cs:check",
             "@stan",
             "@test:coverage"
-        ]
+        ],
+        "inventory": "php tools/generate-inventory.php"
     },
     "scripts-descriptions": {
         "qa": "Pipeline completa: validate, Rector, php-cs-fixer, PHPStan max, PHPUnit con coverage 100%",
-        "test:integration": "Test contro il vero endpoint ISTAT (lento, soggetto a rate limit)"
+        "test:integration": "Test contro il vero endpoint ISTAT (lento, soggetto a rate limit)",
+        "inventory": "Rigenera docs/INVENTARIO_DATI_ISTAT.md interrogando ISTAT (4 richieste, alcuni minuti)"
     },
     "suggest": {
         "symfony/http-client": "Implementazione PSR-18 (Psr18Client)",

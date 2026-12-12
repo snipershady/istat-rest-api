@@ -67,6 +67,7 @@ final class V2DialectTest extends TestCase
         yield 'tutti' => [StructureType::Dataflow, new ArtefactReference('IT1', 'all', 'all'), 'v2/structure/dataflow/IT1/*/*'];
         yield 'versione esplicita' => [StructureType::DataStructure, new ArtefactReference('IT1', 'DCIS_POPRES1', '1.0'), 'v2/structure/datastructure/IT1/DCIS_POPRES1/1.0'];
         yield 'constraint' => [StructureType::ContentConstraint, new ArtefactReference('IT1', 'CC'), 'v2/structure/dataconstraint/IT1/CC/~'];
+        yield 'categorisation' => [StructureType::Categorisation, new ArtefactReference('IT1', 'all'), 'v2/structure/categorisation/IT1/*/~'];
     }
 
     #[DataProvider('structureProvider')]

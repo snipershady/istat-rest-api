@@ -190,6 +190,32 @@ Tutte le eccezioni di runtime estendono `Istatrestapi\Exception\IstatApiExceptio
 
 Gli argomenti non validi (id, codici, periodi) sollevano `\InvalidArgumentException` prima di qualsiasi chiamata di rete.
 
+## Dati disponibili
+
+Il servizio SDMX ISTAT espone circa **5.100 dataflow** (insiemi di dati statistici) e **580 codelist**
+(liste di codici), organizzati in oltre 30 temi. Tutti sono accessibili con la libreria.
+
+| Tema (esempi) | Dataflow |
+|---|---|
+| Popolazione e famiglie | ~550 |
+| Lavoro e retribuzioni | ~530 |
+| Censimento permanente delle Imprese | ~360 |
+| Imprese | ~355 |
+| Cultura, comunicazione, viaggi | ~315 |
+| Conti nazionali | ~300 |
+| Salute e sanità | ~230 |
+| Condizioni economiche delle famiglie | ~215 |
+| Prezzi, istruzione, giustizia, agricoltura, ambiente, servizi, PA, censimenti... | |
+
+Codelist di uso frequente: `CL_ITTER107` (territorio), `CL_ATECO_2007` (attività economiche),
+`CL_CP2011` (professioni), `CL_SEXISTAT1` (sesso), `CL_ETA1` (età), `CL_STATCIV2` (stato civile),
+`CL_CITTADINANZA`, `CL_ISO` (paesi), `CL_COICOP` (consumi), `CL_FREQ`, `CL_FLAG`.
+
+L'elenco completo, con id, nome e struttura di ogni dataflow raggruppati per tema e tutte le codelist,
+è in [`docs/INVENTARIO_DATI_ISTAT.md`](docs/INVENTARIO_DATI_ISTAT.md). Gli elenchi cambiano nel tempo:
+per rigenerarlo esegui `composer inventory` (script [`tools/generate-inventory.php`](tools/generate-inventory.php),
+4 richieste a ISTAT con il rate limiter, da meno di un minuto a qualche minuto). Il file non fa parte del pacchetto Composer.
+
 ## Esempi e documentazione
 
 | File | Contenuto |
@@ -197,6 +223,7 @@ Gli argomenti non validi (id, codici, periodi) sollevano `\InvalidArgumentExcept
 | [`examples/quickstart.php`](examples/quickstart.php) | script eseguibile: comuni, ATECO e dati sulla popolazione con API v1 e v2, un solo rate limiter condiviso |
 | [`EXAMPLE_ATECO.md`](EXAMPLE_ATECO.md) | Symfony 8.2 + Doctrine: entity `AtecoCode`, import dei 1.916 codici ATECO 2007, controller REST, comando console |
 | [`EXAMPLE_COMUNI.md`](EXAMPLE_COMUNI.md) | Symfony 8.2 + Doctrine: entity `Ripartizione`, `Regione`, `Provincia`, `Comune`, `ComuneCodiceStorico`; import di 9.380 comuni (vigenti e soppressi) da SDMX + XLSX ufficiale, controller REST, comando console |
+| [`docs/INVENTARIO_DATI_ISTAT.md`](docs/INVENTARIO_DATI_ISTAT.md) | inventario completo di dataflow e codelist ISTAT, per tema (solo nel repository) |
 | [`AGENTS_ISTAT_REST_API.md`](AGENTS_ISTAT_REST_API.md) | guida per agenti di codifica: regole obbligatorie, mappa dell'API, ricette, identificativi verificati, convenzioni degli esempi |
 
 Gli esempi Symfony sono stati eseguiti con i dati reali ISTAT in Symfony 8.2.1 + Doctrine ORM 3.8 (schema
@@ -218,6 +245,7 @@ Per usare la guida con un agente, includila nel prompt o nel tuo `AGENTS.md`:
 composer qa                 # validate + audit, Rector, php-cs-fixer, PHPStan max, PHPUnit + gate coverage 100%
 composer rector && composer cs:fix   # applica le correzioni automatiche
 ISTAT_INTEGRATION=1 composer test:integration   # test sul servizio reale (lenti, consumano rate limit)
+composer inventory          # rigenera docs/INVENTARIO_DATI_ISTAT.md dal servizio reale
 ```
 
 I test unitari usano fixture ridotte da risposte reali ISTAT (`tests/Fixtures`) e un client PSR-18 finto:

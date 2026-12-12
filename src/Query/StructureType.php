@@ -14,5 +14,9 @@ enum StructureType: string
     case Codelist = 'codelist';
     case ConceptScheme = 'conceptscheme';
     case CategoryScheme = 'categoryscheme';
+    /**
+     * Collegamenti tra artefatti (es. dataflow) e categorie di un category scheme.
+     */
+    case Categorisation = 'categorisation';
     case ContentConstraint = 'contentconstraint';
 }
