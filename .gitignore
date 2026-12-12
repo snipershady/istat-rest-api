@@ -3,3 +3,5 @@
 /.phpunit.cache/
 /.php-cs-fixer.cache
 /composer.lock
+/nbproject/private/
+/nbproject/
