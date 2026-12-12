@@ -10,6 +10,8 @@ statistici e valori disponibili.
 - Nessuna dipendenza da un client HTTP specifico: usa **PSR-18** / **PSR-17**
 - Risposte SDMX-JSON convertite in modelli immutabili (`Codelist`, `Code`, `Dataflow`, `DataStructure`, `DataSet`, `Series`, `Observation`)
 - Rate limiter integrato conforme ai limiti ISTAT
+- Esempi completi e verificati per **Symfony 8.2 + Doctrine** (codici ATECO e comuni italiani) e una guida
+  per agenti di codifica: vedi [Esempi e documentazione](#esempi-e-documentazione)
 - Qualità: Rector, php-cs-fixer, PHPStan livello `max` (strict + bleeding edge), PHPUnit con coverage 100%
 
 ## Installazione
@@ -19,6 +21,23 @@ composer require snipershady/istat-rest-api
 # un'implementazione PSR-18 + PSR-17, ad esempio:
 composer require symfony/http-client nyholm/psr7
 ```
+
+### Come funziona il trasporto HTTP
+
+La libreria **non esegue chiamate HTTP da sola** (non usa curl direttamente): delega a un client
+**PSR-18** e a una factory **PSR-17** a tua scelta, che passi al costruttore di `IstatClient`.
+Per questo, oltre alla libreria, serve un'implementazione come `symfony/http-client` + `nyholm/psr7`
+oppure `guzzlehttp/guzzle`.
+
+Il client HTTP **non deve conoscere gli endpoint ISTAT**: riceve richieste con l'URL già completo.
+Gli URL li costruisce la libreria, a partire da `ClientConfig::$baseUrl` e dalla versione dell'API.
+Tu chiami metodi come `ateco()`, `territories()` o `data($query)`, e `uriFor($query)` mostra l'URL che
+verrà usato. Per puntare a un altro indirizzo o a un altro fornitore SDMX basta cambiare
+`ClientConfig(baseUrl: ..., agencyId: ...)`.
+
+Questa scelta permette di riusare il client già configurato nell'applicazione (proxy, log, profiler),
+di aggiungere funzioni come decorator PSR-18 (il rate limiter è uno di questi) e di testare tutto
+senza rete.
 
 ## Avvertenze sul servizio ISTAT
 
@@ -82,7 +101,7 @@ use Istatrestapi\Classification\TerritoryLevel;
 $territories = $istat->territories();
 
 $territories->municipalities();              // list<Code>: tutti i comuni (codice ISTAT a 6 cifre)
-$territories->provinces();                   // codici NUTS3, es. ITC11 Torino
+$territories->provinces();                   // 113 province: codici NUTS3 (ITC11 Torino) o IT1nn per le più recenti (IT108 Monza e della Brianza)
 $territories->regions();                     // codici NUTS2, es. ITC1 Piemonte
 $territories->municipalitiesOf('ITC11');     // comuni della provincia di Torino
 $territories->find('001272')?->name;         // "Torino"
@@ -90,7 +109,10 @@ $territories->ancestorOf('001272', TerritoryLevel::Region)?->name; // "Piemonte"
 $territories->searchMunicipalities('aglie');
 ```
 
-> La codelist è storica: contiene anche comuni e province soppressi o ridenominati.
+> La codelist è storica: contiene anche comuni e province soppressi o ridenominati, e per ogni comune
+> ha solo codice, nome e provincia. Codice catastale, sigla, capoluogo, denominazione bilingue e codici
+> storici sono nell'XLSX ufficiale "Elenco dei comuni italiani" (non nel CSV, fermo al 2024):
+> [EXAMPLE_COMUNI.md](EXAMPLE_COMUNI.md) mostra come combinare le due fonti.
 
 ### Codici ATECO 2007 (CL_ATECO_2007)
 
@@ -167,6 +189,28 @@ Tutte le eccezioni di runtime estendono `Istatrestapi\Exception\IstatApiExceptio
 | `ResponseParseException` | risposta non conforme a SDMX-JSON |
 
 Gli argomenti non validi (id, codici, periodi) sollevano `\InvalidArgumentException` prima di qualsiasi chiamata di rete.
+
+## Esempi e documentazione
+
+| File | Contenuto |
+|---|---|
+| [`examples/quickstart.php`](examples/quickstart.php) | script eseguibile: comuni, ATECO e dati sulla popolazione con API v1 e v2, un solo rate limiter condiviso |
+| [`EXAMPLE_ATECO.md`](EXAMPLE_ATECO.md) | Symfony 8.2 + Doctrine: entity `AtecoCode`, import dei 1.916 codici ATECO 2007, controller REST, comando console |
+| [`EXAMPLE_COMUNI.md`](EXAMPLE_COMUNI.md) | Symfony 8.2 + Doctrine: entity `Ripartizione`, `Regione`, `Provincia`, `Comune`, `ComuneCodiceStorico`; import di 9.380 comuni (vigenti e soppressi) da SDMX + XLSX ufficiale, controller REST, comando console |
+| [`AGENTS_ISTAT_REST_API.md`](AGENTS_ISTAT_REST_API.md) | guida per agenti di codifica: regole obbligatorie, mappa dell'API, ricette, identificativi verificati, convenzioni degli esempi |
+
+Gli esempi Symfony sono stati eseguiti con i dati reali ISTAT in Symfony 8.2.1 + Doctrine ORM 3.8 (schema
+validato, PHPStan livello 8 con `phpstan/phpstan-doctrine` senza errori). Le entity hanno chiave primaria
+surrogata `id` con i codici ISTAT come chiavi naturali UNIQUE, e rispettano la prima forma normale.
+
+Per usare la guida con un agente, includila nel prompt o nel tuo `AGENTS.md`:
+
+```markdown
+@vendor/snipershady/istat-rest-api/AGENTS_ISTAT_REST_API.md
+```
+
+> **ATECO 2025** non è pubblicato dal servizio SDMX ISTAT: sono disponibili solo ATECO 2002 e 2007
+> (verificato a dicembre 2026 su tutte le 584 codelist ISTAT).
 
 ## Sviluppo
 

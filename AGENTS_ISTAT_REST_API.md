@@ -9,6 +9,9 @@ e restituisce oggetti tipizzati e immutabili: elenco dei dataflow, codelist (com
 regioni, codici ATECO...), strutture dei dati, serie statistiche e valori disponibili.
 Supporta l'API **v1** (SDMX 2.1, default) e **v2** (SDMX 3.0) con la stessa interfaccia.
 
+Per integrare ATECO o comuni in **Symfony + Doctrine** parti dagli esempi verificati
+`EXAMPLE_ATECO.md` e `EXAMPLE_COMUNI.md`, descritti al §11.
+
 ---
 
 ## 1. Regole obbligatorie
@@ -76,6 +79,19 @@ $istat = new IstatClient($http, new HttpFactory());
 ```
 
 Gli stati HTTP di errore li gestisce la libreria: `sendRequest()` (PSR-18) di Guzzle non solleva eccezioni per 4xx/5xx.
+
+### Come funziona il trasporto HTTP
+
+- La libreria **non esegue chiamate HTTP da sola** (niente curl interno): usa sempre un client
+  **PSR-18** (`Psr\Http\Client\ClientInterface`) e una factory **PSR-17** (`RequestFactoryInterface`)
+  passati al costruttore di `IstatClient`. Senza un'implementazione installata non funziona.
+- Il client HTTP **non conosce gli endpoint ISTAT**: riceve richieste con l'URL già completo. Gli URL li
+  costruisce la libreria (radice da `ClientConfig::$baseUrl`, path e parametri dal dialetto v1/v2).
+  Chi usa la libreria chiama metodi (`ateco()`, `data($query)`...), non URL; `uriFor($query)` mostra
+  l'URL che verrà chiamato.
+- Il `base_uri` di un client Symfony "scoped" (vedi `EXAMPLE_*.md`) serve solo ad applicare il timeout
+  lungo alle richieste verso ISTAT, non a definire gli endpoint.
+- Per cambiare indirizzo o fornitore SDMX si cambia `ClientConfig` (`baseUrl`, `agencyId`), non il client.
 
 ### Configurazione (`Istatrestapi\Config\ClientConfig`)
 
@@ -288,7 +304,7 @@ Per qualunque altro dataflow: recupera la DSD con `dataStructureOf()` e i codici
 presenti con `availableValues()` **prima** di scrivere chiavi nel codice.
 
 Esempi completi di integrazione in Symfony 8.2 + Doctrine (entity, import, controller):
-`EXAMPLE_ATECO.md` e `EXAMPLE_COMUNI.md`.
+`EXAMPLE_ATECO.md` e `EXAMPLE_COMUNI.md` (§11).
 
 ---
 
@@ -394,3 +410,102 @@ Nei test non serve `RateLimitedHttpClient`.
 - Scrivere a mano chiavi come `'A.IT.JAN.9.TOTAL.99'` senza aver verificato la DSD: usa `keyFor()`.
 - Considerare `CL_ITTER107` come l'elenco dei soli comuni attuali: contiene anche quelli soppressi.
 - Confrontare `Observation::$value` come numero: è una stringa grezza; usa `numericValue()`.
+- Usare l'`Elenco-comuni-italiani.csv` ISTAT: è fermo al 2024. Usa l'XLSX (§11).
+- Lanciare l'import dei comuni con il debug di Symfony attivo: esaurisce la memoria. Usa `--no-debug`.
+
+---
+
+## 11. Esempi di integrazione Symfony + Doctrine
+
+Due documenti con codice completo, **eseguito e verificato** in Symfony 8.2.1 + Doctrine ORM 3.8 +
+DBAL 4.6 su PHP 8.5 con i dati reali ISTAT: schema validato, PHPStan livello 8 con
+`phpstan/phpstan-doctrine` senza errori, tutte le rotte provate. Quando generi codice per un progetto
+Symfony, parti da questi file e mantieni le convenzioni elencate sotto.
+
+### Convenzioni comuni ai due esempi
+
+- **Chiave primaria surrogata** `id` autoincrement su ogni entity (come `make:entity`); le relazioni puntano
+  a `id`. I codici ISTAT/ATECO sono **chiavi naturali con vincolo UNIQUE**: le rotte e l'import li usano per
+  cercare i record.
+- **Prima forma normale**: un valore atomico per colonna, nessun gruppo ripetuto, nessuna colonna ricavabile
+  da un'altra (i valori derivati sono metodi, es. `getFormattedCode()`, `getProgressivo()`, `getNuts2()`).
+- Configurazione condivisa `config/packages/istat.yaml`: client HTTP Symfony dedicato
+  (`timeout: 600`, `max_duration: 900`) → `Psr18Client` → `RateLimitedHttpClient` → `IstatClient`.
+  `Psr18Client` fa anche da factory PSR-17.
+- Pacchetti: `symfony/orm-pack`, `symfony/http-client`, `nyholm/psr7`, `symfony/clock` (per
+  `Psr\Clock\ClockInterface`); `openspout/openspout` solo per i comuni.
+- Ogni import è un servizio (`App\Istat\*Importer`) usato sia da un **comando console invokable**
+  (`#[AsCommand]` con `__invoke`) sia da una rotta `POST .../import` da proteggere. In produzione usa il
+  comando con cron e `--no-debug`.
+- Le rotte di lettura usano il **database**; quelle `/istat` leggono da ISTAT con cache Symfony di 7 giorni.
+  Gli errori ISTAT (`IstatApiException`) diventano `502 Bad Gateway`.
+- Il rate limiter conta per processo: con PHP-FPM ogni richiesta web ha il suo contatore. Per questo ISTAT
+  si interroga solo a cache vuota o durante l'import, mai a ogni richiesta.
+
+### `EXAMPLE_ATECO.md`: classificazione ATECO 2007
+
+| Elemento | Contenuto |
+|---|---|
+| Entity | `App\Entity\AtecoCode`: `id`, `code` (UNIQUE, senza punti), `level` (enum `AtecoLevel` della libreria), `description` (italiano), `parent` e `section` (autoriferimenti), `sortOrder` (annotazione ISTAT `ORDER`), `updatedAt` |
+| Ridondanza voluta | `section` è ricavabile da `parent`, ma è tenuta come relazione per filtrare per sezione con una join |
+| Import | `AtecoImporter`: 1 richiesta ISTAT (API v1, ~6 s), due passaggi (entity, poi genitore e sezione), esclude gli aggregati statistici (`AtecoLevel::classify() === null`) |
+| Risultato reale | 1.916 codici: 21 sezioni, 88 divisioni, 272 gruppi, 615 classi, 920 categorie |
+| Rotte | `GET /api/ateco/istat`, `GET /api/ateco?level=&section=&q=`, `GET /api/ateco/{code}` (accetta `01.11` o `0111`, con percorso e figli), `POST /api/ateco/import` |
+| Comando | `app:istat:import-ateco` |
+
+ATECO 2025 **non** è disponibile via SDMX ISTAT (verificato su tutte le 584 codelist: esistono solo ATECO
+2002 e 2007). La v1 è preferita alla v2 per l'import perché in v2 l'ordine dei codici non segue `ORDER`.
+
+### `EXAMPLE_COMUNI.md`: comuni, province, regioni, ripartizioni
+
+**Fonti** (entrambe necessarie):
+- codelist SDMX `CL_ITTER107` tramite `$istat->territories()` (1 richiesta): gerarchia completa e comuni
+  **soppressi**, ma solo codice, nome e genitore;
+- XLSX ufficiale `https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.xlsx`
+  (primo foglio, 27 colonne): codice catastale, sigla, capoluogo, altra lingua, codici storici, codici
+  regione/UTS, NUTS 2024, solo per i comuni **vigenti**. Un comune è `attivo` se è nell'XLSX.
+
+**Modello** (`id` surrogato + codice UNIQUE ovunque):
+
+```
+ripartizione 1──N regione 1──N provincia 1──N comune 1──N comune_codice_storico
+```
+
+| Entity | Campi principali |
+|---|---|
+| `Ripartizione` | `codice` (`ITC`), `denominazione`, `codiceIstat` (1-5) |
+| `Regione` | `codice` (`ITC1`), `denominazione`, `ripartizione`, `codiceIstat` (`01`-`20`, **non** UNIQUE: Trentino ha `ITD1` e `ITD2` entrambe `04`) |
+| `Provincia` | `codice` (`ITC11`, `IT108`), `denominazione`, `regione`, `attiva`, `codiceUts`, `tipologiaUts` (enum `TipologiaUts` 1-5), `codiceStorico`, `siglaAutomobilistica` (non UNIQUE: `OT` riassegnata) |
+| `Comune` | `codiceIstat` (`001272`), `denominazione` (italiano), `denominazioneAltraLingua`, `denominazioneUfficiale`, `provincia`, `attivo`, `capoluogo`, `codiceCatastale`, `nuts3`, `sortOrder`, `codiciStorici` |
+| `ComuneCodiceStorico` | `comune`, `codifica` (enum `CodificaStorica`: 107/110/107/103 province), `codice`; UNIQUE (`comune_id`, `codifica`) |
+
+**Scelte di normalizzazione da non annullare**, verificate sui dati reali:
+- i 4 codici storici dell'XLSX sono un gruppo ripetuto → tabella `comune_codice_storico`, non 4 colonne;
+- "Bolzano/Bozen" → `denominazione` + `denominazioneAltraLingua`. `denominazioneUfficiale` è un attributo
+  distinto perché non è ricostruibile (separatore `/` per 116 comuni, `-` per 8);
+- codice provincia storico, progressivo e codice numerico derivano dal codice ISTAT → metodi, non colonne;
+- NUTS1 e NUTS2 sono prefissi di NUTS3 → solo `nuts3`, che resta sul **comune** perché tre province sarde
+  (`ITG26`, `ITG27`, `ITG2A`) hanno comuni in due NUTS3.
+
+**Import** (`ComuniImporter` + `ElencoComuniReader`):
+- fase 1: gerarchia (ripartizioni, regioni, province) e `flush`;
+- fase 2: comuni **a blocchi di 500** con `flush()` + `clear()` e `getReference()` per le province;
+- il lettore XLSX verifica l'intestazione e si ferma se ISTAT cambia le colonne; "N.d." diventa `NULL`;
+- un comune soppresso passa ad `attivo = false` e conserva gli ultimi dati noti;
+- risultato reale: 9.380 comuni (7.894 vigenti, 1.486 soppressi), 31.576 codici storici, 113 province
+  (3 soppresse: `ITG29`, `ITG2C`, `IT111`), 21 regioni; circa 20 s con `memory_limit=128M`;
+- **sempre con `--no-debug`**: con il debug attivo Symfony conserva ogni query (circa 40.000) e la memoria
+  si esaurisce anche lavorando a blocchi.
+
+| Rotta | Descrizione |
+|---|---|
+| `GET /api/comuni/istat` | tutti i comuni SDMX (codice, nome, provincia), cache 7 giorni |
+| `GET /api/comuni?provincia=&regione=&attivi=&q=&limit=&offset=` | ricerca; `provincia` accetta sigla (`TO`) o codice (`ITC11`), `regione` codice ISTAT (`01`) o territoriale (`ITC1`) |
+| `GET /api/comuni/{codiceIstat}` | scheda completa con codici storici |
+| `GET /api/comuni/catastale/{codice}` | ricerca per codice catastale |
+| `GET /api/comuni/province?attive=0` | province, comprese le soppresse |
+| `POST /api/comuni/import` | sincronizzazione (preferire il comando `app:istat:import-comuni`) |
+
+Codici SDMX e NUTS 2024 **non coincidono** (Bolzano `ITD10` vs `ITH10`): la gerarchia usa i codici SDMX,
+`Comune::$nuts3` quelli NUTS 2024 per Eurostat.
+
