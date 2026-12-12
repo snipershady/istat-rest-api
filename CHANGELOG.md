@@ -7,6 +7,15 @@ e il progetto aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Added
+- File `LICENSE` con il testo ufficiale della GNU GPL v2 (licenza dichiarata: `GPL-2.0-or-later`),
+  incluso nel pacchetto distribuito.
+
+### Changed
+- `.gitattributes` usa una lista di inclusione per il pacchetto distribuito: vengono scaricati solo `src/`,
+  `composer.json`, l'eventuale `LICENSE` e la documentazione per l'integrazione (README, CHANGELOG,
+  guida agenti, esempi Symfony). Qualsiasi altro file della radice è escluso per default.
+
 ### Fixed
 - `TerritoryLevel::classify()` riconosce come province i codici `IT1nn` delle province istituite dopo la
   codifica NUTS (Monza e della Brianza, Fermo, Barletta-Andria-Trani, Sud Sardegna, Gallura Nord-Est

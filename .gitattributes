@@ -1,14 +1,28 @@
+# Normalizzazione dei fine riga
 * text=auto eol=lf
 
-/.github/                 export-ignore
-/.gitattributes           export-ignore
-/.gitignore               export-ignore
-/.php-cs-fixer.dist.php   export-ignore
-/examples/                export-ignore
-/phpstan.neon             export-ignore
-/phpunit.xml.dist         export-ignore
-/rector.php               export-ignore
-/tests/                   export-ignore
-/tools/                   export-ignore
+# ---------------------------------------------------------------------------
+# Contenuto del pacchetto distribuito (git archive / dist di Composer)
+#
+# Lista di INCLUSIONE: si esclude tutto ciò che sta nella radice e si riammette
+# solo quanto serve a chi integra la libreria. Un file nuovo aggiunto alla radice
+# resta fuori dal pacchetto finché non viene aggiunto qui esplicitamente.
+# ---------------------------------------------------------------------------
+/*                          export-ignore
 
+# Codice e metadati Composer
+/src                        -export-ignore
+/composer.json              -export-ignore
+
+# Licenza (riammessa se presente)
+/LICENSE                    -export-ignore
+
+# Documentazione per l'integrazione
+/README.md                  -export-ignore
+/CHANGELOG.md               -export-ignore
+/AGENTS_ISTAT_REST_API.md   -export-ignore
+/EXAMPLE_ATECO.md           -export-ignore
+/EXAMPLE_COMUNI.md          -export-ignore
+
+# File binari
 *.json.gz binary

@@ -231,4 +231,4 @@ nessuna chiamata di rete.
 
 ## Licenza
 
-GPL-2.0-or-later
+[GNU General Public License v2.0 o successiva](LICENSE) (`GPL-2.0-or-later`).
