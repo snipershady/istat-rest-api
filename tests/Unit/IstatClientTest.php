@@ -150,7 +150,7 @@ final class IstatClientTest extends TestCase
     {
         $this->respondWith(Fixture::load('codelist_itter107'), Fixture::load('codelist_ateco2007'));
 
-        self::assertCount(4, $this->client->territories()->municipalities());
+        self::assertCount(5, $this->client->territories()->municipalities());
         $this->assertLastUri('codelist/IT1/CL_ITTER107/latest');
         self::assertSame(['A', 'C'], array_map(static fn (Code $code): string => $code->id, $this->client->ateco()->sections()));
         $this->assertLastUri('codelist/IT1/CL_ATECO_2007/latest');

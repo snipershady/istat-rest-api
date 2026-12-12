@@ -182,7 +182,8 @@ e solleva `\InvalidArgumentException` se un id di dimensione non esiste.
 `ancestorOf($code, TerritoryLevel)`, `find($code)`, `searchMunicipalities($term)`, `codelist`.
 
 `TerritoryLevel::classify(string $code): ?TerritoryLevel`, con i casi `Country` (`IT`), `Area` (`ITC`),
-`Region` (`ITC1`, `ITDA`), `Province` (`ITC11`, `ITC4A`) e `Municipality` (6 cifre, `001272`).
+`Region` (`ITC1`, `ITDA`), `Province` (`ITC11`, `ITC4A`, e `IT108`…`IT119` per le province più recenti)
+e `Municipality` (6 cifre, `001272`).
 
 `AtecoCodes` (da `$istat->ateco()`):
 `sections()`, `ofLevel(AtecoLevel)`, `find($code)`, `childrenOf($code)`, `sectionOf($code)`, `search($term)`, `codelist`.
@@ -272,12 +273,22 @@ if (null === $dataSet) {
 | Popolazione residente al 1° gennaio, Italia/regioni/province | dataflow `22_289_DF_DCIS_POPRES1_1`, DSD `DCIS_POPRES1` |
 | Dimensioni di `DCIS_POPRES1` | `FREQ` (`A`), `REF_AREA` (`CL_ITTER107`), `DATA_TYPE` (`JAN`), `SEX` (`1` maschi, `2` femmine, `9` totale), `AGE` (`TOTAL`, `Y0`…`Y99`, `Y_GE100`), `MARITAL_STATUS` (`99` totale) + `TIME_PERIOD` |
 
-Formati dei codici territoriali: comune = 6 cifre (`001272` Torino), provincia = NUTS3 (`ITC11`),
-regione = NUTS2 (`ITC1`), ripartizione = NUTS1 (`ITC`), Italia = `IT`.
+Formati dei codici territoriali: comune = 6 cifre (`001272` Torino), provincia = NUTS3 (`ITC11`)
+oppure `IT1nn` per le province istituite dopo la codifica NUTS (`IT108` Monza e della Brianza),
+regione = NUTS2 (`ITC1`; per il Trentino-Alto Adige le province autonome `ITD1`/`ITD2`),
+ripartizione = NUTS1 (`ITC`), Italia = `IT`. Questi codici territoriali SDMX **non** coincidono sempre con
+i NUTS 2024 ufficiali (Bolzano: `ITD10` in SDMX, `ITH10` in NUTS 2024).
+
+La codelist ha solo codice, nome e genitore. Codice catastale, sigla automobilistica, capoluogo,
+denominazione bilingue e NUTS 2024 sono nell'XLSX ufficiale "Elenco dei comuni italiani", che la libreria
+**non** legge: vedi `EXAMPLE_COMUNI.md` per come combinarli. Usa l'XLSX, non il CSV, che è fermo al 2024.
 I codici ATECO ISTAT sono senza punti (`0111`); la notazione puntata è accettata in input.
 
 Per qualunque altro dataflow: recupera la DSD con `dataStructureOf()` e i codici effettivamente
 presenti con `availableValues()` **prima** di scrivere chiavi nel codice.
+
+Esempi completi di integrazione in Symfony 8.2 + Doctrine (entity, import, controller):
+`EXAMPLE_ATECO.md` e `EXAMPLE_COMUNI.md`.
 
 ---
 

@@ -7,7 +7,15 @@ e il progetto aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Fixed
+- `TerritoryLevel::classify()` riconosce come province i codici `IT1nn` delle province istituite dopo la
+  codifica NUTS (Monza e della Brianza, Fermo, Barletta-Andria-Trani, Sud Sardegna, Gallura Nord-Est
+  Sardegna, Sulcis Iglesiente): `Territories::provinces()` restituiva 107 province invece di 113 e i loro
+  262 comuni non risalivano a provincia e regione.
+
 ### Added
+- `EXAMPLE_ATECO.md` e `EXAMPLE_COMUNI.md`: integrazione completa in Symfony 8.2 + Doctrine ORM 3
+  (entity, import, controller, comando), verificata con i dati reali ISTAT.
 - Supporto all'API SDMX REST **v2** (SDMX 3.0, formato SDMX-JSON 2.0), selezionabile con `ClientConfig::$apiVersion`
   (`ApiVersion::V1` default, `ApiVersion::V2`). Le query restano neutre rispetto alla versione: la traduzione
   di path, versioni (`~`, `*`), chiavi, filtri sui periodi (`c[TIME_PERIOD]`) e `detail` avviene nei dialetti

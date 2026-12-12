@@ -182,6 +182,25 @@
                         "parent": "ITD1"
                     },
                     {
+                        "id": "IT108",
+                        "name": "Monza e della Brianza",
+                        "names": {
+                            "it": "Monza e della Brianza"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "3600",
+                                "texts": {
+                                    "it": "3600"
+                                }
+                            }
+                        ],
+                        "parent": "ITC4"
+                    },
+                    {
                         "id": "001001",
                         "name": "Agliè",
                         "names": {
@@ -218,6 +237,25 @@
                             }
                         ],
                         "parent": "ITC45"
+                    },
+                    {
+                        "id": "108033",
+                        "name": "Monza",
+                        "names": {
+                            "it": "Monza"
+                        },
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER",
+                                "text": "3637",
+                                "texts": {
+                                    "it": "3637"
+                                }
+                            }
+                        ],
+                        "parent": "IT108"
                     },
                     {
                         "id": "001272",
