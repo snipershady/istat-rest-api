@@ -6,7 +6,7 @@ namespace Istatrestapi\Tests\Unit\Query;
 
 use InvalidArgumentException;
 use Istatrestapi\Query\ArtefactReference;
-use Istatrestapi\Query\DataDetail;
+use Istatrestapi\Query\AvailabilityQuery;
 use Istatrestapi\Query\DataKey;
 use Istatrestapi\Query\DataQuery;
 use Istatrestapi\Query\TimePeriod;
@@ -16,44 +16,20 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DataQuery::class)]
+#[CoversClass(AvailabilityQuery::class)]
 #[CoversClass(TimePeriod::class)]
 #[UsesClass(ArtefactReference::class)]
 #[UsesClass(DataKey::class)]
 final class DataQueryTest extends TestCase
 {
-    public function testMinimalQuerySelectsAllSeries(): void
+    public function testDefaultsSelectAllSeries(): void
     {
-        $query = new DataQuery(new ArtefactReference('IT1', '22_289_DF_DCIS_POPRES1_1'));
+        $data = new DataQuery(new ArtefactReference('IT1', 'X'));
+        $availability = new AvailabilityQuery(new ArtefactReference('IT1', 'X'));
 
-        self::assertSame('data/IT1,22_289_DF_DCIS_POPRES1_1/all', $query->path());
-        self::assertSame([], $query->parameters());
-    }
-
-    public function testAllParametersAreSerialized(): void
-    {
-        $query = new DataQuery(
-            new ArtefactReference('IT1', '22_289_DF_DCIS_POPRES1_1', '1.0'),
-            DataKey::fromString('A.IT.JAN.9.TOTAL.'),
-            startPeriod: '2020',
-            endPeriod: '2024-Q4',
-            firstNObservations: 1,
-            lastNObservations: 2,
-            detail: DataDetail::DataOnly,
-            includeHistory: true,
-        );
-
-        self::assertSame('data/IT1,22_289_DF_DCIS_POPRES1_1,1.0/A.IT.JAN.9.TOTAL.', $query->path());
-        self::assertSame(
-            [
-                'startPeriod' => '2020',
-                'endPeriod' => '2024-Q4',
-                'firstNObservations' => '1',
-                'lastNObservations' => '2',
-                'detail' => 'dataonly',
-                'includeHistory' => 'true',
-            ],
-            $query->parameters(),
-        );
+        self::assertTrue($data->key->isAll());
+        self::assertTrue($availability->key->isAll());
+        self::assertSame('all', $availability->componentId);
     }
 
     /**
@@ -67,11 +43,25 @@ final class DataQueryTest extends TestCase
     }
 
     #[DataProvider('invalidProvider')]
-    public function testInvalidArgumentsAreRejected(?string $start, ?int $firstN, ?int $lastN): void
+    public function testInvalidDataQueryArguments(?string $start, ?int $firstN, ?int $lastN): void
     {
         $this->expectException(InvalidArgumentException::class);
 
         new DataQuery(new ArtefactReference('IT1', 'X'), null, $start, null, $firstN, $lastN);
+    }
+
+    public function testInvalidAvailabilityComponent(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new AvailabilityQuery(new ArtefactReference('IT1', 'DF'), null, 'REF/AREA');
+    }
+
+    public function testInvalidAvailabilityPeriod(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new AvailabilityQuery(new ArtefactReference('IT1', 'DF'), null, 'all', endPeriod: '2024/01');
     }
 
     /**
@@ -91,8 +81,6 @@ final class DataQueryTest extends TestCase
     #[DataProvider('validPeriodProvider')]
     public function testValidPeriodsAreAccepted(string $period): void
     {
-        $query = new DataQuery(new ArtefactReference('IT1', 'X'), endPeriod: $period);
-
-        self::assertSame(['endPeriod' => $period], $query->parameters());
+        self::assertSame($period, new DataQuery(new ArtefactReference('IT1', 'X'), endPeriod: $period)->endPeriod);
     }
 }

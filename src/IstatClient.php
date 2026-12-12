@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Istatrestapi;
 
 use InvalidArgumentException;
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\ResponseKind;
 use Istatrestapi\Classification\AtecoCodes;
 use Istatrestapi\Classification\Territories;
 use Istatrestapi\Config\ClientConfig;
@@ -19,7 +21,6 @@ use Istatrestapi\Model\Codelist;
 use Istatrestapi\Model\Dataflow;
 use Istatrestapi\Model\DataSet;
 use Istatrestapi\Model\DataStructure;
-use Istatrestapi\Parser\DataParser;
 use Istatrestapi\Parser\StructureParser;
 use Istatrestapi\Query\ArtefactReference;
 use Istatrestapi\Query\AvailabilityQuery;
@@ -41,14 +42,21 @@ final readonly class IstatClient
 {
     private SdmxHttpClient $http;
 
+    private ApiDialectInterface $dialect;
+
+    private StructureParser $structureParser;
+
+    /**
+     * La versione dell'API (v1/v2) si sceglie in ClientConfig::$apiVersion.
+     */
     public function __construct(
         ClientInterface $httpClient,
         RequestFactoryInterface $requestFactory,
         private ClientConfig $config = new ClientConfig(),
-        private StructureParser $structureParser = new StructureParser(),
-        private DataParser $dataParser = new DataParser(),
     ) {
-        $this->http = new SdmxHttpClient($httpClient, $requestFactory, $config);
+        $this->dialect = $config->apiVersion->dialect();
+        $this->http = new SdmxHttpClient($httpClient, $requestFactory, $config, $this->dialect);
+        $this->structureParser = new StructureParser();
     }
 
     /**
@@ -139,7 +147,7 @@ final readonly class IstatClient
      */
     public function data(DataQuery $query): DataSet
     {
-        return $this->dataParser->parse($this->http->fetch($query, MediaType::DataJson));
+        return $this->dialect->dataParser()->parse($this->http->fetch($query));
     }
 
     /**
@@ -149,7 +157,7 @@ final readonly class IstatClient
      */
     public function dataCsv(DataQuery $query): string
     {
-        return $this->http->fetch($query, MediaType::DataCsv);
+        return $this->http->fetch($query, $this->dialect->mediaType(ResponseKind::DataCsv));
     }
 
     /**
@@ -168,15 +176,17 @@ final readonly class IstatClient
      */
     public function availability(AvailabilityQuery $query): AvailableValues
     {
-        return $this->structureParser->parseAvailableValues($this->http->fetch($query, MediaType::StructureJson));
+        return $this->structureParser->parseAvailableValues($this->http->fetch($query));
     }
 
     /**
-     * Esegue una query arbitraria e restituisce il corpo grezzo nel formato richiesto.
+     * Esegue una query arbitraria e restituisce il corpo grezzo.
+     *
+     * @param MediaType|null $accept formato richiesto; null = JSON della versione API configurata
      *
      * @throws TransportException|HttpErrorException|NotFoundException
      */
-    public function raw(QueryInterface $query, MediaType $accept): string
+    public function raw(QueryInterface $query, ?MediaType $accept = null): string
     {
         return $this->http->fetch($query, $accept);
     }
@@ -205,6 +215,6 @@ final readonly class IstatClient
      */
     private function fetchStructure(StructureType $type, string $id, string $version): string
     {
-        return $this->http->fetch(new StructureQuery($type, $this->reference($id, $version)), MediaType::StructureJson);
+        return $this->http->fetch(new StructureQuery($type, $this->reference($id, $version)));
     }
 }

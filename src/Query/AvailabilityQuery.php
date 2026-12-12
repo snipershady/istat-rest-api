@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Istatrestapi\Query;
 
 use InvalidArgumentException;
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\ResponseKind;
+use Istatrestapi\Api\RestRequest;
 use Override;
 
 /**
- * Query availableconstraint: /availableconstraint/{flowRef}/{key}/all/{componentId}?mode=...
+ * Query sui valori disponibili (availableconstraint in v1, availability in v2).
  */
 final readonly class AvailabilityQuery implements QueryInterface
 {
+    public const string ALL_COMPONENTS = 'all';
+
     private const string COMPONENT_PATTERN = '/^[A-Za-z][A-Za-z0-9_\-]*$/';
 
     public DataKey $key;
@@ -24,7 +29,7 @@ final readonly class AvailabilityQuery implements QueryInterface
     public function __construct(
         public ArtefactReference $dataflow,
         ?DataKey $key = null,
-        public string $componentId = 'all',
+        public string $componentId = self::ALL_COMPONENTS,
         public AvailabilityMode $mode = AvailabilityMode::Available,
         public ?string $startPeriod = null,
         public ?string $endPeriod = null,
@@ -39,26 +44,14 @@ final readonly class AvailabilityQuery implements QueryInterface
     }
 
     #[Override]
-    public function path(): string
+    public function toRequest(ApiDialectInterface $dialect): RestRequest
     {
-        return \sprintf(
-            'availableconstraint/%s/%s/all/%s',
-            $this->dataflow->toFlowRef(),
-            $this->key->toString(),
-            $this->componentId,
-        );
+        return $dialect->availability($this);
     }
 
     #[Override]
-    public function parameters(): array
+    public function responseKind(): ResponseKind
     {
-        return array_filter(
-            [
-                'mode' => $this->mode->value,
-                'startPeriod' => $this->startPeriod,
-                'endPeriod' => $this->endPeriod,
-            ],
-            static fn (?string $value): bool => null !== $value,
-        );
+        return ResponseKind::Structure;
     }
 }

@@ -6,6 +6,7 @@ Client PHP tipizzato per i web service **SDMX REST** dell'ISTAT
 statistici e valori disponibili.
 
 - PHP **8.4+**, `declare(strict_types=1)` ovunque, classi `final`/`readonly`
+- Supporta sia l'**API SDMX REST v1** (SDMX 2.1) sia la **v2** (SDMX 3.0), con la stessa interfaccia
 - Nessuna dipendenza da un client HTTP specifico: usa **PSR-18** / **PSR-17**
 - Risposte SDMX-JSON convertite in modelli immutabili (`Codelist`, `Code`, `Dataflow`, `DataStructure`, `DataSet`, `Series`, `Observation`)
 - Rate limiter integrato conforme ai limiti ISTAT
@@ -42,6 +43,30 @@ $http = new RateLimitedHttpClient(
 );
 $istat = new IstatClient($http, $factory);
 ```
+
+### API v1 o v2
+
+La versione si sceglie una volta, in configurazione; tutti i metodi e le query restano identici.
+
+```php
+use Istatrestapi\Api\ApiVersion;
+use Istatrestapi\Config\ClientConfig;
+
+$istat = new IstatClient($http, $factory, new ClientConfig(apiVersion: ApiVersion::V2));
+```
+
+| | v1 (default) | v2 |
+|---|---|---|
+| Path | `/rest/codelist/IT1/ID/latest`, `/rest/data/IT1,ID/KEY` | `/rest/v2/structure/codelist/IT1/ID/~`, `/rest/v2/data/dataflow/IT1/ID/~/KEY` |
+| Formato | SDMX-JSON 1.0 | SDMX-JSON 2.0 (nomi in tutte le lingue nella stessa risposta) |
+| Periodi | `startPeriod`/`endPeriod` | `c[TIME_PERIOD]=ge:…+le:…` |
+| Chiavi multi-valore | `A.IT+ITC1` | `A.IT,A.ITC1` (prodotto cartesiano generato automaticamente) |
+
+La traduzione è automatica: `DataQuery(startPeriod: '2020')`, `DataKey::fromString('A.IT+ITC1')`,
+`DataDetail::SeriesKeysOnly` ecc. funzionano con entrambe le versioni.
+
+> Nota: sul servizio ISTAT l'endpoint `availability` v2 restituisce attualmente un messaggio vuoto
+> (verificato a dicembre 2026); per i valori disponibili conviene la v1.
 
 ### Comuni, province, regioni (CL_ITTER107)
 

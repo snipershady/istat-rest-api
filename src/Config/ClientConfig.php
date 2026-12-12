@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Istatrestapi\Config;
 
 use InvalidArgumentException;
+use Istatrestapi\Api\ApiVersion;
 
 /**
  * Configurazione immutabile del client.
@@ -20,9 +21,10 @@ final readonly class ClientConfig
     public string $baseUrl;
 
     /**
-     * @param string      $baseUrl  endpoint REST SDMX 2.1 (senza slash finale)
-     * @param string      $agencyId agenzia di default per gli artefatti ("IT1" per ISTAT)
-     * @param string|null $language valore dell'header Accept-Language (null per non inviarlo)
+     * @param string      $baseUrl    radice REST (senza slash finale): per la v2 viene aggiunto "/v2"
+     * @param string      $agencyId   agenzia di default per gli artefatti ("IT1" per ISTAT)
+     * @param string|null $language   valore dell'header Accept-Language (null per non inviarlo)
+     * @param ApiVersion  $apiVersion versione dell'API SDMX REST (v1 = SDMX 2.1, v2 = SDMX 3.0)
      *
      * @throws InvalidArgumentException
      */
@@ -30,6 +32,7 @@ final readonly class ClientConfig
         string $baseUrl = self::DEFAULT_BASE_URL,
         public string $agencyId = self::DEFAULT_AGENCY_ID,
         public ?string $language = self::DEFAULT_LANGUAGE,
+        public ApiVersion $apiVersion = ApiVersion::V1,
     ) {
         $normalized = rtrim(trim($baseUrl), '/');
         $scheme = parse_url($normalized, \PHP_URL_SCHEME);

@@ -8,6 +8,11 @@ e il progetto aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Supporto all'API SDMX REST **v2** (SDMX 3.0, formato SDMX-JSON 2.0), selezionabile con `ClientConfig::$apiVersion`
+  (`ApiVersion::V1` default, `ApiVersion::V2`). Le query restano neutre rispetto alla versione: la traduzione
+  di path, versioni (`~`, `*`), chiavi, filtri sui periodi (`c[TIME_PERIOD]`) e `detail` avviene nei dialetti
+  `V1Dialect`/`V2Dialect`.
+- `MediaType` per i formati v2 (`StructureJsonV2`, `DataJsonV2`, `DataCsvV2`, `StructureXmlV3`, `DataXmlV3`).
 - `IstatClient`: dataflow, Data Structure Definition, codelist, dati (SDMX-JSON e SDMX-CSV), availableconstraint, query grezze.
 - `Territories` e `TerritoryLevel` per comuni, province, regioni e ripartizioni (CL_ITTER107).
 - `AtecoCodes` e `AtecoLevel` per la classificazione ATECO 2007 (CL_ATECO_2007).

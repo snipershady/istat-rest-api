@@ -145,6 +145,36 @@ final class StructureParserTest extends TestCase
         $parser->parseCodelists($json);
     }
 
+    public function testParsesSdmxJson2Structures(): void
+    {
+        $parser = new StructureParser();
+
+        $codelist = $parser->parseCodelists(Fixture::load('v2_codelist_ateco2007'))[0];
+        self::assertSame('Ateco 2007', $codelist->names['it']);
+        self::assertSame('01', $codelist->find('011')?->parentId);
+
+        $dataflow = $parser->parseDataflows(Fixture::load('v2_dataflow_popres1'))[0];
+        self::assertSame('DCIS_POPRES1', $dataflow->structure?->id);
+
+        $structure = $parser->parseDataStructures(Fixture::load('v2_datastructure_popres1'))[0];
+        // SDMX-JSON 2.0 numera le posizioni da 1: vengono normalizzate a base 0.
+        self::assertSame([0, 1, 2, 3, 4, 5], array_map(static fn (Component $dimension): ?int => $dimension->position, $structure->dimensions));
+        self::assertNotNull($structure->timeDimension);
+        self::assertSame('TIME_PERIOD', $structure->timeDimension->id);
+        self::assertSame(6, $structure->timeDimension->position);
+        self::assertSame('OBS_VALUE', $structure->primaryMeasureId);
+        self::assertSame('optional', $structure->attributes[0]->assignmentStatus);
+
+        self::assertSame([], $parser->parseAvailableValues(Fixture::load('v2_availability_empty'))->componentIds());
+    }
+
+    public function testParsesSdmxJson2DataConstraints(): void
+    {
+        $json = '{"data":{"dataConstraints":[{"cubeRegions":[{"keyValues":[{"id":"FREQ","values":["A","M"]}]}]}]}}';
+
+        self::assertSame(['A', 'M'], new StructureParser()->parseAvailableValues($json)->for('FREQ'));
+    }
+
     public function testMissingDataSectionIsAParseError(): void
     {
         $this->expectException(ResponseParseException::class);

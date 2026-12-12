@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Istatrestapi\Tests\Unit;
 
+use Istatrestapi\Api\ApiVersion;
+use Istatrestapi\Api\RestRequest;
+use Istatrestapi\Api\V1Dialect;
+use Istatrestapi\Api\V2Dialect;
 use Istatrestapi\Classification\AtecoCodes;
 use Istatrestapi\Classification\AtecoLevel;
 use Istatrestapi\Classification\Territories;
@@ -27,8 +31,10 @@ use Istatrestapi\Model\DataSet;
 use Istatrestapi\Model\DataStructure;
 use Istatrestapi\Model\Observation;
 use Istatrestapi\Model\Series;
-use Istatrestapi\Parser\DataParser;
+use Istatrestapi\Parser\SeriesReader;
 use Istatrestapi\Parser\StructureParser;
+use Istatrestapi\Parser\V1DataParser;
+use Istatrestapi\Parser\V2DataParser;
 use Istatrestapi\Query\ArtefactReference;
 use Istatrestapi\Query\AvailabilityQuery;
 use Istatrestapi\Query\DataKey;
@@ -67,7 +73,13 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DataStructure::class)]
 #[UsesClass(Observation::class)]
 #[UsesClass(Series::class)]
-#[UsesClass(DataParser::class)]
+#[UsesClass(V1DataParser::class)]
+#[UsesClass(SeriesReader::class)]
+#[UsesClass(V2DataParser::class)]
+#[UsesClass(ApiVersion::class)]
+#[UsesClass(RestRequest::class)]
+#[UsesClass(V1Dialect::class)]
+#[UsesClass(V2Dialect::class)]
 #[UsesClass(StructureParser::class)]
 #[UsesClass(ArtefactReference::class)]
 #[UsesClass(AvailabilityQuery::class)]
@@ -192,6 +204,35 @@ final class IstatClientTest extends TestCase
 
         self::assertSame('<xml/>', $this->client->raw($query, MediaType::StructureXml));
         self::assertSame(self::BASE.'conceptscheme/IT1/CROSS_DOMAIN/1.0', $this->client->uriFor($query));
+    }
+
+    public function testV2UsesV2PathsAndFormats(): void
+    {
+        $client = new IstatClient($this->http, new Psr17Factory(), new ClientConfig(apiVersion: ApiVersion::V2));
+        $this->respondWith(
+            Fixture::load('v2_codelist_ateco2007'),
+            Fixture::load('v2_dataflow_popres1'),
+            Fixture::load('v2_datastructure_popres1'),
+            Fixture::load('v2_availability_empty'),
+            'csv',
+        );
+
+        self::assertSame('coltivazione di cereali (escluso il riso), legumi da granella e semi oleosi', $client->ateco()->find('01.11')?->nameIn('it'));
+        $this->assertLastUri('v2/structure/codelist/IT1/CL_ATECO_2007/~');
+        self::assertSame(MediaType::StructureJsonV2->value, $this->http->lastRequest()->getHeaderLine('Accept'));
+
+        $dataflow = $client->dataflow('22_289_DF_DCIS_POPRES1_1');
+        self::assertSame('Italia, regioni, province', $dataflow->nameIn('it'));
+        $structure = $client->dataStructureOf($dataflow);
+        self::assertSame(['FREQ', 'REF_AREA', 'DATA_TYPE', 'SEX', 'AGE', 'MARITAL_STATUS'], $structure->dimensionIds());
+        $this->assertLastUri('v2/structure/datastructure/IT1/DCIS_POPRES1/1.0');
+
+        self::assertSame([], $client->availableValues('22_289_DF_DCIS_POPRES1_1')->componentIds());
+        $this->assertLastUri('v2/availability/dataflow/IT1/22_289_DF_DCIS_POPRES1_1/~/*/*?mode=available');
+
+        self::assertSame('csv', $client->dataCsv(new DataQuery($dataflow->reference, lastNObservations: 1)));
+        self::assertSame(MediaType::DataCsvV2->value, $this->http->lastRequest()->getHeaderLine('Accept'));
+        $this->assertLastUri('v2/data/dataflow/IT1/22_289_DF_DCIS_POPRES1_1/1.0/*?lastNObservations=1');
     }
 
     public function testCustomAgency(): void

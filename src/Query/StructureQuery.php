@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Istatrestapi\Query;
 
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\ResponseKind;
+use Istatrestapi\Api\RestRequest;
 use Override;
 
 /**
- * Query su un artefatto strutturale: /{type}/{agency}/{id}/{version}.
+ * Query su un artefatto strutturale (dataflow, codelist, datastructure...).
  */
 final readonly class StructureQuery implements QueryInterface
 {
@@ -20,23 +23,14 @@ final readonly class StructureQuery implements QueryInterface
     }
 
     #[Override]
-    public function path(): string
+    public function toRequest(ApiDialectInterface $dialect): RestRequest
     {
-        return $this->type->value.'/'.$this->reference->toPath();
+        return $dialect->structure($this);
     }
 
     #[Override]
-    public function parameters(): array
+    public function responseKind(): ResponseKind
     {
-        $parameters = [];
-        if (StructureDetail::Full !== $this->detail) {
-            $parameters['detail'] = $this->detail->value;
-        }
-
-        if (References::None !== $this->references) {
-            $parameters['references'] = $this->references->value;
-        }
-
-        return $parameters;
+        return ResponseKind::Structure;
     }
 }

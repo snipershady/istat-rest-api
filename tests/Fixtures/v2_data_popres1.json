@@ -1,0 +1,936 @@
+{
+    "meta": {
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/master/data-message/tools/schemas/2.0.0/sdmx-json-data-schema.json",
+        "id": "IREF016629",
+        "prepared": "2026-12-12T16:26:25Z",
+        "test": false,
+        "contentLanguages": [
+            "en",
+            "en-US"
+        ],
+        "sender": {
+            "id": "ISTAT",
+            "name": "unknown",
+            "names": {
+                "en-US": "unknown"
+            }
+        }
+    },
+    "data": {
+        "dataSets": [
+            {
+                "structure": 0,
+                "action": "Information",
+                "links": [
+                    {
+                        "urn": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=IT1:DCIS_POPRES1(1.0)",
+                        "rel": "DataStructure"
+                    }
+                ],
+                "annotations": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                ],
+                "series": {
+                    "0:0:0:0:0:0": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                25965688
+                            ],
+                            "1": [
+                                25827968
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:1": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                41662
+                            ],
+                            "1": [
+                                37755
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:2": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                634
+                            ],
+                            "1": [
+                                537
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:3": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                1796
+                            ],
+                            "1": [
+                                1438
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:4": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                26371413
+                            ],
+                            "1": [
+                                26587138
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:5": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                2259774
+                            ],
+                            "1": [
+                                2182373
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:6": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "0": [
+                                4302497
+                            ],
+                            "1": [
+                                4334021
+                            ]
+                        }
+                    },
+                    "0:0:0:0:0:7": {
+                        "attributes": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "annotations": [],
+                        "observations": {
+                            "2": [
+                                58942828,
+                                0
+                            ],
+                            "0": [
+                                58943464
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "structures": [
+            {
+                "name": "Italy, regions, provinces",
+                "names": {
+                    "en": "Italy, regions, provinces"
+                },
+                "dimensions": {
+                    "dataSet": [],
+                    "series": [
+                        {
+                            "id": "FREQ",
+                            "name": "Frequency",
+                            "names": {
+                                "en": "Frequency"
+                            },
+                            "keyPosition": 0,
+                            "roles": [
+                                "FREQ"
+                            ],
+                            "values": [
+                                {
+                                    "id": "A",
+                                    "order": 0,
+                                    "name": "annual",
+                                    "names": {
+                                        "en": "annual"
+                                    }
+                                }
+                            ],
+                            "annotations": [
+                                9
+                            ]
+                        },
+                        {
+                            "id": "REF_AREA",
+                            "name": "Territory",
+                            "names": {
+                                "en": "Territory"
+                            },
+                            "keyPosition": 1,
+                            "roles": [
+                                "REF_AREA"
+                            ],
+                            "values": [
+                                {
+                                    "id": "IT",
+                                    "order": 1,
+                                    "name": "Italy",
+                                    "names": {
+                                        "en": "Italy"
+                                    },
+                                    "annotations": [
+                                        10
+                                    ]
+                                }
+                            ],
+                            "annotations": [
+                                11
+                            ]
+                        },
+                        {
+                            "id": "DATA_TYPE",
+                            "name": "Indicator",
+                            "names": {
+                                "en": "Indicator"
+                            },
+                            "keyPosition": 2,
+                            "roles": [
+                                "DATA_TYPE"
+                            ],
+                            "values": [
+                                {
+                                    "id": "JAN",
+                                    "order": 1,
+                                    "name": "population on 1st January",
+                                    "names": {
+                                        "en": "population on 1st January"
+                                    },
+                                    "annotations": [
+                                        10
+                                    ]
+                                }
+                            ],
+                            "annotations": [
+                                12
+                            ]
+                        },
+                        {
+                            "id": "SEX",
+                            "name": "Gender",
+                            "names": {
+                                "en": "Gender"
+                            },
+                            "keyPosition": 3,
+                            "roles": [
+                                "SEX"
+                            ],
+                            "values": [
+                                {
+                                    "id": "9",
+                                    "order": 3,
+                                    "name": "total",
+                                    "names": {
+                                        "en": "total"
+                                    }
+                                }
+                            ],
+                            "annotations": [
+                                13
+                            ]
+                        },
+                        {
+                            "id": "AGE",
+                            "name": "Age",
+                            "names": {
+                                "en": "Age"
+                            },
+                            "keyPosition": 4,
+                            "roles": [
+                                "AGE"
+                            ],
+                            "values": [
+                                {
+                                    "id": "TOTAL",
+                                    "order": 325,
+                                    "name": "total",
+                                    "names": {
+                                        "en": "total"
+                                    },
+                                    "annotations": [
+                                        14
+                                    ]
+                                }
+                            ],
+                            "annotations": [
+                                15
+                            ]
+                        },
+                        {
+                            "id": "MARITAL_STATUS",
+                            "name": "Marital status",
+                            "names": {
+                                "en": "Marital status"
+                            },
+                            "keyPosition": 5,
+                            "roles": [
+                                "MARITAL_STATUS"
+                            ],
+                            "values": [
+                                {
+                                    "id": "1",
+                                    "order": 0,
+                                    "name": "never married",
+                                    "names": {
+                                        "en": "never married"
+                                    },
+                                    "annotations": [
+                                        16
+                                    ]
+                                },
+                                {
+                                    "id": "15",
+                                    "order": 13,
+                                    "name": "same sex civil partner",
+                                    "names": {
+                                        "en": "same sex civil partner"
+                                    },
+                                    "annotations": [
+                                        17
+                                    ]
+                                },
+                                {
+                                    "id": "16",
+                                    "order": 14,
+                                    "name": "widow/widower of same-sex civil partner",
+                                    "names": {
+                                        "en": "widow/widower of same-sex civil partner"
+                                    },
+                                    "annotations": [
+                                        18
+                                    ]
+                                },
+                                {
+                                    "id": "17",
+                                    "order": 15,
+                                    "name": "divorced same-sex civil partner",
+                                    "names": {
+                                        "en": "divorced same-sex civil partner"
+                                    },
+                                    "annotations": [
+                                        19
+                                    ]
+                                },
+                                {
+                                    "id": "2",
+                                    "order": 1,
+                                    "name": "married",
+                                    "names": {
+                                        "en": "married"
+                                    },
+                                    "annotations": [
+                                        20
+                                    ]
+                                },
+                                {
+                                    "id": "3",
+                                    "order": 5,
+                                    "name": "divorced",
+                                    "names": {
+                                        "en": "divorced"
+                                    },
+                                    "annotations": [
+                                        21
+                                    ]
+                                },
+                                {
+                                    "id": "4",
+                                    "order": 6,
+                                    "name": "widowed",
+                                    "names": {
+                                        "en": "widowed"
+                                    },
+                                    "annotations": [
+                                        22
+                                    ]
+                                },
+                                {
+                                    "id": "99",
+                                    "order": 17,
+                                    "name": "total",
+                                    "names": {
+                                        "en": "total"
+                                    },
+                                    "annotations": [
+                                        23
+                                    ]
+                                }
+                            ],
+                            "annotations": [
+                                24
+                            ]
+                        }
+                    ],
+                    "observation": [
+                        {
+                            "id": "TIME_PERIOD",
+                            "name": "Time",
+                            "names": {
+                                "en": "Time"
+                            },
+                            "keyPosition": 6,
+                            "roles": [
+                                "TIME_PERIOD"
+                            ],
+                            "values": [
+                                {
+                                    "start": "2025-01-01T00:00:00",
+                                    "end": "2025-12-31T23:59:59",
+                                    "id": "2025",
+                                    "name": "2025",
+                                    "names": {
+                                        "en-US": "2025"
+                                    }
+                                },
+                                {
+                                    "start": "2024-01-01T00:00:00",
+                                    "end": "2024-12-31T23:59:59",
+                                    "id": "2024",
+                                    "name": "2024",
+                                    "names": {
+                                        "en-US": "2024"
+                                    }
+                                },
+                                {
+                                    "start": "2026-01-01T00:00:00",
+                                    "end": "2026-12-31T23:59:59",
+                                    "id": "2026",
+                                    "name": "2026",
+                                    "names": {
+                                        "en-US": "2026"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "attributes": {
+                    "dataSet": [
+                        {
+                            "id": "NOTE_DS",
+                            "name": "Dataset note",
+                            "names": {
+                                "en": "Dataset note"
+                            },
+                            "roles": [
+                                "NOTE_DS"
+                            ],
+                            "relationship": {
+                                "dataflow": {}
+                            },
+                            "values": [],
+                            "annotations": [
+                                25
+                            ]
+                        }
+                    ],
+                    "dimensionGroup": [],
+                    "series": [
+                        {
+                            "id": "NOTE_REF_AREA",
+                            "name": "Territory",
+                            "names": {
+                                "en": "Territory"
+                            },
+                            "roles": [
+                                "NOTE_REF_AREA"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "REF_AREA"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                15
+                            ]
+                        },
+                        {
+                            "id": "NOTE_DATA_TYPE",
+                            "name": "Indicator",
+                            "names": {
+                                "en": "Indicator"
+                            },
+                            "roles": [
+                                "NOTE_DATA_TYPE"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "DATA_TYPE"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                26
+                            ]
+                        },
+                        {
+                            "id": "NOTE_SEX",
+                            "name": "Gender",
+                            "names": {
+                                "en": "Gender"
+                            },
+                            "roles": [
+                                "NOTE_SEX"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "SEX"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                27
+                            ]
+                        },
+                        {
+                            "id": "NOTE_AGE",
+                            "name": "Age",
+                            "names": {
+                                "en": "Age"
+                            },
+                            "roles": [
+                                "NOTE_AGE"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "AGE"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                28
+                            ]
+                        },
+                        {
+                            "id": "NOTE_MARITAL_STATUS",
+                            "name": "Marital status",
+                            "names": {
+                                "en": "Marital status"
+                            },
+                            "roles": [
+                                "NOTE_MARITAL_STATUS"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "MARITAL_STATUS"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                29
+                            ]
+                        },
+                        {
+                            "id": "BASE_PER",
+                            "name": "Base year",
+                            "names": {
+                                "en": "Base year"
+                            },
+                            "roles": [
+                                "BASE_PER"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "DATA_TYPE"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                30
+                            ]
+                        },
+                        {
+                            "id": "UNIT_MEAS",
+                            "name": "Measure unit",
+                            "names": {
+                                "en": "Measure unit"
+                            },
+                            "roles": [
+                                "UNIT_MEAS"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "DATA_TYPE"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                31
+                            ]
+                        },
+                        {
+                            "id": "UNIT_MULT",
+                            "name": "Multiplication unit",
+                            "names": {
+                                "en": "Multiplication unit"
+                            },
+                            "roles": [
+                                "UNIT_MULT"
+                            ],
+                            "relationship": {
+                                "dimensions": [
+                                    "DATA_TYPE"
+                                ]
+                            },
+                            "values": [],
+                            "annotations": [
+                                32
+                            ]
+                        }
+                    ],
+                    "observation": [
+                        {
+                            "id": "OBS_STATUS",
+                            "name": "Observation status",
+                            "names": {
+                                "en": "Observation status"
+                            },
+                            "roles": [
+                                "OBS_STATUS"
+                            ],
+                            "relationship": {
+                                "observation": {}
+                            },
+                            "values": [
+                                {
+                                    "id": "e",
+                                    "order": 4,
+                                    "name": "estimate data",
+                                    "names": {
+                                        "en": "estimate data"
+                                    },
+                                    "annotations": [
+                                        33
+                                    ]
+                                }
+                            ],
+                            "annotations": [
+                                34
+                            ]
+                        }
+                    ]
+                },
+                "annotations": [
+                    {
+                        "id": "DDBDataflow",
+                        "title": "51869465DFA262742FBD910A10D29DDE",
+                        "type": "DDBDataflow"
+                    },
+                    {
+                        "id": "LAST_UPDATE",
+                        "title": "2026-03-31T08:03:43.724Z",
+                        "type": "LAST_UPDATE"
+                    },
+                    {
+                        "id": "LAYOUT_ROW",
+                        "title": "REF_AREA",
+                        "type": "LAYOUT_ROW"
+                    },
+                    {
+                        "id": "LAYOUT_COLUMN",
+                        "title": "SEX",
+                        "type": "LAYOUT_COLUMN"
+                    },
+                    {
+                        "id": "LAYOUT_FILTER",
+                        "title": "FREQ,DATA_TYPE,AGE,MARITAL_STATUS,TIME_PERIOD",
+                        "type": "LAYOUT_FILTER"
+                    },
+                    {
+                        "id": "NOT_DISPLAYED",
+                        "title": "NOTE_REF_AREA",
+                        "type": "NOT_DISPLAYED"
+                    },
+                    {
+                        "id": "CRITERIA_SELECTION",
+                        "title": "PartialAllOptimized",
+                        "type": "CRITERIA_SELECTION"
+                    },
+                    {
+                        "id": "METADATA_URL",
+                        "type": "METADATA_URL",
+                        "text": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCIS_POPRES1&lang=en&BaseUrlMDA=https://esploradati.istat.it/METADATA_API",
+                        "texts": {
+                            "en": "https://esploradati.istat.it/RefMeta/template/GenericMetadataTemplate.html?nodeId=DW&metadataSetId=MS_ISTAT_TOPMETA2&reportId=DCIS_POPRES1&lang=en&BaseUrlMDA=https://esploradati.istat.it/METADATA_API"
+                        }
+                    },
+                    {
+                        "id": "BL_DCIS_POPRES1_51869465DF",
+                        "title": "51869465DFA262742FBD910A10D29DDE",
+                        "type": "AssociatedCube"
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "7",
+                        "texts": {
+                            "en": "7"
+                        }
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER",
+                        "text": "2",
+                        "texts": {
+                            "en": "2"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "5",
+                        "texts": {
+                            "en": "5"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "28",
+                        "texts": {
+                            "en": "28"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "78",
+                        "texts": {
+                            "en": "78"
+                        }
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER",
+                        "text": "344",
+                        "texts": {
+                            "en": "344"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "2",
+                        "texts": {
+                            "en": "2"
+                        }
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER"
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "53",
+                        "texts": {
+                            "en": "53"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "10",
+                        "texts": {
+                            "en": "10"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "121",
+                        "texts": {
+                            "en": "121"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "171",
+                        "texts": {
+                            "en": "171"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "95",
+                        "texts": {
+                            "en": "95"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "146",
+                        "texts": {
+                            "en": "146"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "11",
+                        "texts": {
+                            "en": "11"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "12",
+                        "texts": {
+                            "en": "12"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "13",
+                        "texts": {
+                            "en": "13"
+                        }
+                    },
+                    {
+                        "id": "ORDER",
+                        "title": "ORDER",
+                        "type": "ORDER",
+                        "text": "5",
+                        "texts": {
+                            "en": "5"
+                        }
+                    },
+                    {
+                        "type": "ORDER",
+                        "text": "9",
+                        "texts": {
+                            "en": "9"
+                        }
+                    }
+                ],
+                "dataSets": [
+                    0
+                ]
+            }
+        ]
+    },
+    "errors": []
+}

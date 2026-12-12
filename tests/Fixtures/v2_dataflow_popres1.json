@@ -1,0 +1,79 @@
+{
+    "meta": {
+        "id": "IREF925711",
+        "test": false,
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+        "prepared": "2026-12-12T17:22:57Z",
+        "contentLanguages": [
+            "it"
+        ],
+        "sender": {
+            "id": "FusionRegistry"
+        }
+    },
+    "data": {
+        "dataflows": [
+            {
+                "links": [
+                    {
+                        "rel": "self",
+                        "type": "dataflow",
+                        "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                        "urn": "urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=IT1:22_289_DF_DCIS_POPRES1_1(1.0)"
+                    }
+                ],
+                "id": "22_289_DF_DCIS_POPRES1_1",
+                "annotations": [
+                    {
+                        "id": "DDBDataflow",
+                        "title": "51869465DFA262742FBD910A10D29DDE",
+                        "type": "DDBDataflow"
+                    },
+                    {
+                        "id": "LAST_UPDATE",
+                        "title": "2026-03-31T08:03:43.724Z",
+                        "type": "LAST_UPDATE"
+                    },
+                    {
+                        "id": "LAYOUT_ROW",
+                        "title": "REF_AREA",
+                        "type": "LAYOUT_ROW"
+                    },
+                    {
+                        "id": "LAYOUT_COLUMN",
+                        "title": "SEX",
+                        "type": "LAYOUT_COLUMN"
+                    },
+                    {
+                        "id": "LAYOUT_FILTER",
+                        "title": "FREQ,DATA_TYPE,AGE,MARITAL_STATUS,TIME_PERIOD",
+                        "type": "LAYOUT_FILTER"
+                    },
+                    {
+                        "id": "NOT_DISPLAYED",
+                        "title": "NOTE_REF_AREA",
+                        "type": "NOT_DISPLAYED"
+                    },
+                    {
+                        "id": "CRITERIA_SELECTION",
+                        "title": "PartialAllOptimized",
+                        "type": "CRITERIA_SELECTION"
+                    },
+                    {
+                        "id": "METADATA_URL",
+                        "type": "METADATA_URL"
+                    }
+                ],
+                "name": "Italy, regions, provinces",
+                "names": {
+                    "en": "Italy, regions, provinces",
+                    "it": "Italia, regioni, province"
+                },
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isExternalReference": false,
+                "structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=IT1:DCIS_POPRES1(1.0)"
+            }
+        ]
+    }
+}

@@ -17,7 +17,11 @@ use Istatrestapi\Model\DataStructure;
 use Istatrestapi\Query\ArtefactReference;
 
 /**
- * Converte i messaggi SDMX-JSON di struttura (v1.0) nei modelli della libreria.
+ * Converte i messaggi SDMX-JSON di struttura nei modelli della libreria.
+ *
+ * Supporta sia SDMX-JSON 1.0 (API v1) sia 2.0 (API v2), che differiscono solo in pochi punti:
+ * timeDimensions (lista) / timeDimension (oggetto), primaryMeasure / measures, assignmentStatus / usage,
+ * contentConstraints / dataConstraints, posizioni delle dimensioni da 0 / da 1.
  */
 final readonly class StructureParser
 {
@@ -84,8 +88,10 @@ final readonly class StructureParser
      */
     public function parseAvailableValues(string $json): AvailableValues
     {
+        $data = JsonNode::decode($json)->get('data');
+        $constraints = [...$data->list('contentConstraints'), ...$data->list('dataConstraints')];
         $values = [];
-        foreach ($this->artefacts($json, 'contentConstraints') as $constraint) {
+        foreach ($constraints as $constraint) {
             foreach ($constraint->list('cubeRegions') as $region) {
                 if (false === $region->optional('isIncluded')?->asBool()) {
                     continue;
@@ -121,16 +127,24 @@ final readonly class StructureParser
         $dimensionList = $components->optional('dimensionList');
         $dimensions = array_map($this->component(...), $dimensionList?->list('dimensions') ?? []);
         usort($dimensions, static fn (Component $a, Component $b): int => $a->position <=> $b->position);
-        $timeDimensions = array_map($this->component(...), $dimensionList?->list('timeDimensions') ?? []);
+        // Posizioni normalizzate a base 0 nell'ordine della chiave (SDMX-JSON 2.0 parte da 1).
+        $dimensions = array_map(
+            static fn (Component $dimension, int $index): Component => $dimension->withPosition($index),
+            $dimensions,
+            array_keys($dimensions),
+        );
+        $timeNode = $dimensionList?->optional('timeDimension') ?? ($dimensionList?->list('timeDimensions') ?? [])[0] ?? null;
+        $measureList = $components->optional('measureList');
+        $measure = $measureList?->optional('primaryMeasure') ?? ($measureList?->list('measures') ?? [])[0] ?? null;
 
         return new DataStructure(
             $this->reference($node),
             $node->string('name'),
             $node->localized('names'),
             $dimensions,
-            $timeDimensions[0] ?? null,
+            null === $timeNode ? null : $this->component($timeNode)->withPosition(\count($dimensions)),
             array_map($this->component(...), $components->optional('attributeList')?->list('attributes') ?? []),
-            $components->optional('measureList')?->optional('primaryMeasure')?->string('id'),
+            $measure?->string('id'),
         );
     }
 
@@ -146,7 +160,7 @@ final readonly class StructureParser
             $node->optional('position')?->asInt(),
             null === $enumeration ? null : $this->urn($enumeration, $node->path),
             $node->optionalString('conceptIdentity'),
-            $node->optionalString('assignmentStatus'),
+            $node->optionalString('assignmentStatus') ?? $node->optionalString('usage'),
         );
     }
 

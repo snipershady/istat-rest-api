@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Istatrestapi\Query;
 
 use InvalidArgumentException;
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\ResponseKind;
+use Istatrestapi\Api\RestRequest;
 use Override;
 
 /**
- * Query sui dati: /data/{flowRef}/{key}?startPeriod=...&endPeriod=...
+ * Query sui dati di un dataflow, con filtro per chiave e periodo.
  */
 final readonly class DataQuery implements QueryInterface
 {
@@ -40,25 +43,14 @@ final readonly class DataQuery implements QueryInterface
     }
 
     #[Override]
-    public function path(): string
+    public function toRequest(ApiDialectInterface $dialect): RestRequest
     {
-        // Tutti i segmenti sono già validati su un alfabeto sicuro per il path: nessuna codifica necessaria.
-        return 'data/'.$this->dataflow->toFlowRef().'/'.$this->key->toString();
+        return $dialect->data($this);
     }
 
     #[Override]
-    public function parameters(): array
+    public function responseKind(): ResponseKind
     {
-        return array_filter(
-            [
-                'startPeriod' => $this->startPeriod,
-                'endPeriod' => $this->endPeriod,
-                'firstNObservations' => null === $this->firstNObservations ? null : (string) $this->firstNObservations,
-                'lastNObservations' => null === $this->lastNObservations ? null : (string) $this->lastNObservations,
-                'detail' => DataDetail::Full === $this->detail ? null : $this->detail->value,
-                'includeHistory' => $this->includeHistory ? 'true' : null,
-            ],
-            static fn (?string $value): bool => null !== $value,
-        );
+        return ResponseKind::Data;
     }
 }

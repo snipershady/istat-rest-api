@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Istatrestapi\Tests\Unit\Http;
 
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\RestRequest;
+use Istatrestapi\Api\V1Dialect;
+use Istatrestapi\Api\V2Dialect;
 use Istatrestapi\Config\ClientConfig;
 use Istatrestapi\Exception\HttpErrorException;
 use Istatrestapi\Exception\NotFoundException;
@@ -27,6 +31,9 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SdmxHttpClient::class)]
 #[UsesClass(ClientConfig::class)]
+#[UsesClass(RestRequest::class)]
+#[UsesClass(V1Dialect::class)]
+#[UsesClass(V2Dialect::class)]
 #[UsesClass(ArtefactReference::class)]
 #[UsesClass(StructureQuery::class)]
 #[UsesClass(DataQuery::class)]
@@ -58,6 +65,29 @@ final class SdmxHttpClientTest extends TestCase
         self::assertSame('application/vnd.sdmx.structure+json;version=1.0', $request->getHeaderLine('Accept'));
         self::assertSame('it', $request->getHeaderLine('Accept-Language'));
         self::assertSame('gzip, deflate', $request->getHeaderLine('Accept-Encoding'));
+    }
+
+    public function testUsesDialectForPathAndDefaultMediaType(): void
+    {
+        $this->http->willReturn(new Response(200), new Response(200));
+        $client = $this->client(dialect: new V2Dialect());
+
+        $client->fetch($this->codelistQuery());
+        self::assertSame('https://esploradati.istat.it/SDMXWS/rest/v2/structure/codelist/IT1/CL_ITTER107/~', (string) $this->http->lastRequest()->getUri());
+        self::assertSame(MediaType::StructureJsonV2->value, $this->http->lastRequest()->getHeaderLine('Accept'));
+
+        $client->fetch($this->codelistQuery(), MediaType::StructureXmlV3);
+        self::assertSame(MediaType::StructureXmlV3->value, $this->http->lastRequest()->getHeaderLine('Accept'));
+    }
+
+    public function testQueryStringIsRfc3986Encoded(): void
+    {
+        $query = new DataQuery(new ArtefactReference('IT1', 'DF'), null, '2020', '2024');
+
+        self::assertSame(
+            'https://esploradati.istat.it/SDMXWS/rest/v2/data/dataflow/IT1/DF/~/*?c%5BTIME_PERIOD%5D=ge%3A2020%2Ble%3A2024',
+            $this->client(dialect: new V2Dialect())->buildUri($query),
+        );
     }
 
     public function testOmitsLanguageHeaderWhenNotConfigured(): void
@@ -132,9 +162,9 @@ final class SdmxHttpClientTest extends TestCase
         $this->client()->fetch($this->codelistQuery(), MediaType::StructureJson);
     }
 
-    private function client(ClientConfig $config = new ClientConfig()): SdmxHttpClient
+    private function client(ClientConfig $config = new ClientConfig(), ApiDialectInterface $dialect = new V1Dialect()): SdmxHttpClient
     {
-        return new SdmxHttpClient($this->http, new Psr17Factory(), $config);
+        return new SdmxHttpClient($this->http, new Psr17Factory(), $config, $dialect);
     }
 
     private function codelistQuery(): StructureQuery

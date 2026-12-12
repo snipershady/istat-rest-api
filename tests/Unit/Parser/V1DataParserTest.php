@@ -10,25 +10,27 @@ use Istatrestapi\Model\ComponentValue;
 use Istatrestapi\Model\DataSet;
 use Istatrestapi\Model\Observation;
 use Istatrestapi\Model\Series;
-use Istatrestapi\Parser\DataParser;
+use Istatrestapi\Parser\SeriesReader;
+use Istatrestapi\Parser\V1DataParser;
 use Istatrestapi\Tests\Support\Fixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(DataParser::class)]
+#[CoversClass(V1DataParser::class)]
+#[CoversClass(SeriesReader::class)]
 #[UsesClass(JsonNode::class)]
 #[UsesClass(ResponseParseException::class)]
 #[UsesClass(ComponentValue::class)]
 #[UsesClass(DataSet::class)]
 #[UsesClass(Observation::class)]
 #[UsesClass(Series::class)]
-final class DataParserTest extends TestCase
+final class V1DataParserTest extends TestCase
 {
     public function testParsesRealPopulationData(): void
     {
-        $dataSet = new DataParser()->parse(Fixture::load('data_popres1'));
+        $dataSet = new V1DataParser()->parse(Fixture::load('data_popres1'));
 
         self::assertSame('Italy, regions, provinces', $dataSet->name);
         self::assertCount(8, $dataSet);
@@ -70,7 +72,7 @@ final class DataParserTest extends TestCase
             }}
             JSON;
 
-        $dataSet = new DataParser()->parse($json);
+        $dataSet = new V1DataParser()->parse($json);
 
         self::assertSame('', $dataSet->name);
         self::assertCount(2, $dataSet);
@@ -90,7 +92,7 @@ final class DataParserTest extends TestCase
     {
         $structure = '"structure":{"dimensions":{"series":[{"id":"A","values":[{"id":"x"}]}],"observation":[{"id":"T","values":[{"id":"2020"}]}]}}';
 
-        yield 'senza dimensione di osservazione' => ['{"data":{"dataSets":[],"structure":{"dimensions":{"series":[]}}}}'];
+        yield 'senza dimensione di osservazione' => ['{"data":{"dataSets":[{"series":{}}],"structure":{"dimensions":{"series":[]}}}}'];
         yield 'chiave di lunghezza errata' => ['{"data":{"dataSets":[{"series":{"0:0":{}}}],'.$structure.'}}'];
         yield 'indice di dimensione fuori range' => ['{"data":{"dataSets":[{"series":{"3":{}}}],'.$structure.'}}'];
         yield 'indice di periodo fuori range' => ['{"data":{"dataSets":[{"series":{"0":{"observations":{"7":["1"]}}}}],'.$structure.'}}'];
@@ -101,6 +103,6 @@ final class DataParserTest extends TestCase
     {
         $this->expectException(ResponseParseException::class);
 
-        new DataParser()->parse($json);
+        new V1DataParser()->parse($json);
     }
 }

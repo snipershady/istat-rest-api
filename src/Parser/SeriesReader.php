@@ -7,28 +7,32 @@ namespace Istatrestapi\Parser;
 use Istatrestapi\Exception\ResponseParseException;
 use Istatrestapi\Json\JsonNode;
 use Istatrestapi\Model\ComponentValue;
-use Istatrestapi\Model\DataSet;
 use Istatrestapi\Model\Observation;
 use Istatrestapi\Model\Series;
 
 /**
- * Converte un messaggio SDMX-JSON dati (v1.0, dimensione all'osservazione = TIME_PERIOD) in DataSet.
+ * Logica comune a SDMX-JSON 1.0 e 2.0 per i messaggi dati con dimensione all'osservazione = TIME_PERIOD.
  *
  * Le chiavi di serie ("0:1:0") e di osservazione ("3") sono indici nei valori dichiarati
- * nella sezione "structure"; vengono risolte in codici ed etichette.
+ * nella sezione di struttura; vengono risolte in codici ed etichette.
+ *
+ * @internal usata da V1DataParser e V2DataParser
  */
-final readonly class DataParser
+final readonly class SeriesReader
 {
     /**
+     * @param JsonNode $structure    sezione di struttura che descrive il dataSet
+     * @param string   $datasetKey   chiave delle dimensioni a livello di dataset ("dataset" in 1.0, "dataSet" in 2.0)
+     * @param int      $measureCount numero di valori di misura in testa a ogni osservazione
+     *
      * @throws ResponseParseException
+     *
+     * @return list<Series>
      */
-    public function parse(string $json): DataSet
+    public function read(JsonNode $structure, JsonNode $dataSet, string $datasetKey, int $measureCount = 1): array
     {
-        $data = JsonNode::decode($json)->get('data');
-        $structure = $data->get('structure');
         $dimensions = $structure->get('dimensions');
-
-        $datasetDimensions = $this->fixedValues($dimensions->list('dataset'));
+        $datasetDimensions = $this->fixedValues($dimensions->list($datasetKey));
         $seriesDimensions = $this->componentValues($dimensions->list('series'));
         $observationDimension = $this->componentValues($dimensions->list('observation'))[0]
             ?? throw ResponseParseException::unexpected($dimensions->path.'.observation', 'una dimensione di osservazione');
@@ -37,18 +41,16 @@ final readonly class DataParser
         $observationAttributes = $this->componentValues($attributes?->list('observation') ?? []);
 
         $series = [];
-        foreach ($data->list('dataSets') as $dataSet) {
-            foreach ($dataSet->optional('series')?->entries() ?? [] as [$key, $seriesNode]) {
-                $resolved = $this->resolveKey($key, $seriesDimensions, $seriesNode->path);
-                $series[] = new Series(
-                    $this->sortByPosition([...$datasetDimensions, ...$resolved]),
-                    $this->resolveAttributes($seriesNode->list('attributes'), $seriesAttributes),
-                    $this->observations($seriesNode, $observationDimension, $observationAttributes),
-                );
-            }
+        foreach ($dataSet->optional('series')?->entries() ?? [] as [$key, $seriesNode]) {
+            $resolved = $this->resolveKey($key, $seriesDimensions, $seriesNode->path);
+            $series[] = new Series(
+                $this->sortByPosition([...$datasetDimensions, ...$resolved]),
+                $this->resolveAttributes($seriesNode->list('attributes'), $seriesAttributes),
+                $this->observations($seriesNode, $observationDimension, $observationAttributes, $measureCount),
+            );
         }
 
-        return new DataSet($structure->optionalString('name') ?? '', $series);
+        return $series;
     }
 
     /**
@@ -59,12 +61,14 @@ final readonly class DataParser
      *
      * @return list<Observation>
      */
-    private function observations(JsonNode $seriesNode, array $timeDimension, array $attributes): array
+    private function observations(JsonNode $seriesNode, array $timeDimension, array $attributes, int $measureCount): array
     {
         $observations = [];
         foreach ($seriesNode->optional('observations')?->entries() ?? [] as [$index, $observation]) {
             $items = $observation->items();
-            $value = array_shift($items);
+            $measures = \array_slice($items, 0, $measureCount);
+            $value = $measures[0] ?? null;
+            $items = \array_slice($items, $measureCount);
             $period = $timeDimension['values'][(int) $index]
                 ?? throw ResponseParseException::unexpected($observation->path, 'un indice di periodo valido');
             $observations[] = new Observation(

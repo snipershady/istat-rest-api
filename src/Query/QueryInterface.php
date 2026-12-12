@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Istatrestapi\Query;
 
+use Istatrestapi\Api\ApiDialectInterface;
+use Istatrestapi\Api\ResponseKind;
+use Istatrestapi\Api\RestRequest;
+
 /**
- * Una query REST SDMX: path relativo all'endpoint e parametri di query string.
+ * Query SDMX neutra rispetto alla versione dell'API: è il dialetto a tradurla in path e parametri.
  */
 interface QueryInterface
 {
-    /**
-     * Path relativo (senza slash iniziale), con segmenti già codificati.
-     */
-    public function path(): string;
+    public function toRequest(ApiDialectInterface $dialect): RestRequest;
 
     /**
-     * @return array<string, string>
+     * Tipo di risposta prodotto di default dalla query.
      */
-    public function parameters(): array;
+    public function responseKind(): ResponseKind;
 }

@@ -12,7 +12,8 @@ use Istatrestapi\Query\ArtefactReference;
 final readonly class Component
 {
     /**
-     * @param int|null $position posizione nella chiave di serie (solo dimensioni), a partire da 0
+     * @param int|null    $position         posizione nella chiave di serie (solo dimensioni), a partire da 0
+     * @param string|null $assignmentStatus obbligatorietà dell'attributo ("Mandatory"/"Conditional" in v1, "mandatory"/"optional" in v2)
      */
     public function __construct(
         public string $id,
@@ -21,5 +22,10 @@ final readonly class Component
         public ?string $conceptUrn = null,
         public ?string $assignmentStatus = null,
     ) {
+    }
+
+    public function withPosition(int $position): self
+    {
+        return new self($this->id, $position, $this->codelist, $this->conceptUrn, $this->assignmentStatus);
     }
 }

@@ -40,6 +40,19 @@ final class DataStructureTest extends TestCase
         self::assertNull($this->structure()->dimension('X'));
     }
 
+    public function testComponentWithPositionKeepsOtherFields(): void
+    {
+        $component = new Component('REF_AREA', 2, new ArtefactReference('IT1', 'CL_ITTER107'), 'urn:concept', 'Mandatory');
+        $moved = $component->withPosition(1);
+
+        self::assertSame(1, $moved->position);
+        self::assertSame(2, $component->position);
+        self::assertSame('REF_AREA', $moved->id);
+        self::assertSame('CL_ITTER107', $moved->codelist?->id);
+        self::assertSame('urn:concept', $moved->conceptUrn);
+        self::assertSame('Mandatory', $moved->assignmentStatus);
+    }
+
     private function structure(): DataStructure
     {
         return new DataStructure(

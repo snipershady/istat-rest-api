@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Istatrestapi\Http;
 
+use Istatrestapi\Api\ApiDialectInterface;
 use Istatrestapi\Config\ClientConfig;
 use Istatrestapi\Exception\HttpErrorException;
 use Istatrestapi\Exception\NotFoundException;
@@ -14,7 +15,8 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 
 /**
- * Esegue le query SDMX via PSR-18 e traduce gli errori HTTP in eccezioni tipizzate.
+ * Esegue le query SDMX via PSR-18, nella sintassi del dialetto configurato,
+ * e traduce gli errori HTTP in eccezioni tipizzate.
  */
 final readonly class SdmxHttpClient
 {
@@ -22,19 +24,23 @@ final readonly class SdmxHttpClient
         private ClientInterface $httpClient,
         private RequestFactoryInterface $requestFactory,
         private ClientConfig $config,
+        private ApiDialectInterface $dialect,
     ) {
     }
 
     /**
      * Restituisce il corpo della risposta.
      *
+     * @param MediaType|null $accept formato richiesto; null = formato JSON del dialetto per il tipo di query
+     *
      * @throws TransportException
      * @throws NotFoundException
      * @throws HttpErrorException
      */
-    public function fetch(QueryInterface $query, MediaType $accept): string
+    public function fetch(QueryInterface $query, ?MediaType $accept = null): string
     {
         $uri = $this->buildUri($query);
+        $accept ??= $this->dialect->mediaType($query->responseKind());
         $request = $this->requestFactory
             ->createRequest('GET', $uri)
             ->withHeader('Accept', $accept->value)
@@ -64,10 +70,10 @@ final readonly class SdmxHttpClient
 
     public function buildUri(QueryInterface $query): string
     {
-        $uri = $this->config->baseUrl.'/'.$query->path();
-        $parameters = $query->parameters();
-        if ([] !== $parameters) {
-            $uri .= '?'.http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986);
+        $request = $query->toRequest($this->dialect);
+        $uri = $this->config->baseUrl.'/'.$request->path;
+        if ([] !== $request->parameters) {
+            $uri .= '?'.http_build_query($request->parameters, '', '&', \PHP_QUERY_RFC3986);
         }
 
         return $uri;

@@ -1,0 +1,228 @@
+{
+    "meta": {
+        "id": "IREF925710",
+        "test": false,
+        "schema": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+        "prepared": "2026-12-12T17:22:51Z",
+        "contentLanguages": [
+            "it"
+        ],
+        "sender": {
+            "id": "FusionRegistry"
+        }
+    },
+    "data": {
+        "codelists": [
+            {
+                "links": [
+                    {
+                        "rel": "self",
+                        "type": "codelist",
+                        "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                        "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=IT1:CL_ATECO_2007(1.0)"
+                    }
+                ],
+                "id": "CL_ATECO_2007",
+                "name": "NACE 2007",
+                "names": {
+                    "en": "NACE 2007",
+                    "it": "Ateco 2007"
+                },
+                "version": "1.0",
+                "agencyID": "IT1",
+                "isExternalReference": false,
+                "isPartial": false,
+                "codes": [
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).NAP"
+                            }
+                        ],
+                        "id": "NAP",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "not applicable",
+                        "names": {
+                            "en": "not applicable",
+                            "it": "non applicabile"
+                        }
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).0010"
+                            }
+                        ],
+                        "id": "0010",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "TOTAL",
+                        "names": {
+                            "en": "TOTAL",
+                            "it": "TOTALE"
+                        }
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).A"
+                            }
+                        ],
+                        "id": "A",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "agriculture, forestry and fishing",
+                        "names": {
+                            "en": "agriculture, forestry and fishing",
+                            "it": "agricoltura, silvicoltura e pesca"
+                        }
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).01"
+                            }
+                        ],
+                        "id": "01",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "crop and animal production, hunting and related service activities",
+                        "names": {
+                            "en": "crop and animal production, hunting and related service activities",
+                            "it": "coltivazioni agricole e produzione di prodotti animali, caccia e servizi connessi"
+                        },
+                        "parent": "A"
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).011"
+                            }
+                        ],
+                        "id": "011",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "growing of non-perennial crops",
+                        "names": {
+                            "en": "growing of non-perennial crops",
+                            "it": "coltivazione di colture agricole non permanenti"
+                        },
+                        "parent": "01"
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).0111"
+                            }
+                        ],
+                        "id": "0111",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "growing of cereals (except rice), leguminous crops and oil seeds",
+                        "names": {
+                            "en": "growing of cereals (except rice), leguminous crops and oil seeds",
+                            "it": "coltivazione di cereali (escluso il riso), legumi da granella e semi oleosi"
+                        },
+                        "parent": "011"
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).C"
+                            }
+                        ],
+                        "id": "C",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "manufacturing",
+                        "names": {
+                            "en": "manufacturing",
+                            "it": "attività manifatturiere"
+                        }
+                    },
+                    {
+                        "links": [
+                            {
+                                "rel": "self",
+                                "type": "code",
+                                "uri": "https://raw.githubusercontent.com/sdmx-twg/sdmx-json/develop/structure-message/tools/schemas/2.0.0/sdmx-json-structure-schema.json",
+                                "urn": "urn:sdmx:org.sdmx.infomodel.codelist.Code=IT1:CL_ATECO_2007(1.0).10"
+                            }
+                        ],
+                        "id": "10",
+                        "annotations": [
+                            {
+                                "id": "ORDER",
+                                "title": "ORDER",
+                                "type": "ORDER"
+                            }
+                        ],
+                        "name": "manufacture of food products",
+                        "names": {
+                            "en": "manufacture of food products",
+                            "it": "industrie alimentari"
+                        },
+                        "parent": "C"
+                    }
+                ]
+            }
+        ]
+    }
+}
